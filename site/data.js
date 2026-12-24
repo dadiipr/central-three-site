@@ -35,6 +35,7 @@ window.SITE = {
     YouTube: 'https://www.youtube.com/@c3esportsgg'
   },
 
+  // To show a game's official logo, save the file in assets/games/ and add it to that team:  logo: 'assets/games/valorant.png',
   teams: [
     { id: 'brawl-stars',       name: 'Brawl Stars', players: open(4), matches: [] },
     { id: 'counter-strike-2',  name: 'Counter-Strike 2', players: open(6), matches: [] },

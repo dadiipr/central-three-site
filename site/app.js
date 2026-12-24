@@ -1,8 +1,8 @@
 import { startEye } from './eye.js';
+import { mark, movable } from './pop.js';
 const S = window.SITE, $ = i => document.getElementById(i), all = (q, r = document) => [...r.querySelectorAll(q)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const out = 'target="_blank" rel="noopener"', MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const char = t => `assets/characters/${t.id}.webp`;
 
 /* shared links */
 all('[data-discord]').forEach(a => a.href = S.discord);
@@ -21,7 +21,8 @@ if (/^https:\/\//.test(S.storeUrl || '')) {
 startEye($('eye'));
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('team-links').innerHTML = S.teams.map(t => `<a href="#team-${t.id}">${esc(t.name)}</a>`).join('');
-$('lineup').innerHTML = S.teams.map(t => `<a class="game" href="#team-${t.id}"><span class="fig" style="display:block"><img src="${char(t)}" alt="" width="960" height="1200" loading="lazy"></span><strong>${esc(t.name)}</strong><small>${t.players.some(p => p.name) ? 'See the roster' : 'Roster TBD'}</small></a>`).join('');
+$('lineup').innerHTML = S.teams.map(t => `<a class="game" href="#team-${t.id}" draggable="false"><span class="fig">${mark(t)}</span><strong${t.logo ? '' : ' class="sr"'}>${esc(t.name)}</strong><small>${t.players.some(p => p.name) ? 'See the roster' : 'Roster TBD'}</small></a>`).join('');
+all('.game').forEach(g => movable(g, calm));
 const slot = p => p ? `<a class="partner on" href="${esc(p.url)}" ${out} aria-label="${esc(p.name)}, opens their website"><img src="${esc(p.logo)}" alt="${esc(p.name)}"></a>` : `<a class="partner" href="#contact-partnership" aria-label="Open partner spot. Contact us about a partnership">?</a>`;
 $('p-front').innerHTML = S.partnersFront.map(slot).join(''); $('p-back').innerHTML = S.partnersBack.map(slot).join('');
 
@@ -50,10 +51,11 @@ drawer($('creators'), i => { const p = S.creators[i]; return `<div><h3>${esc(p.n
 function team(t) {
   const w = t.matches.filter(m => m.result === 'W').length, l = t.matches.filter(m => m.result === 'L').length, next = t.matches.filter(m => !m.result).sort((a, b) => a.date.localeCompare(b.date))[0];
   const day = d => { const [y, m, n] = d.split('-'); return `${MON[m - 1]} ${+n}, ${y}`; };
-  $('v-team').innerHTML = `<section class="team-top"><div><h1>${esc(t.name)}</h1><dl class="record"><div><dt>Wins and Losses</dt><dd>${w}–${l}</dd></div><div><dt>W/L ratio</dt><dd>${w + l ? (w / (l || 1)).toFixed(2) : 'TBD'}</dd></div><div><dt>Next match</dt><dd>${next ? day(next.date).split(',')[0] : 'TBD'}</dd></div></dl></div><img src="${char(t)}" alt="Original character in the Central Three jersey" width="960" height="1200"></section>
+  $('v-team').innerHTML = `<section class="team-top"><div><h1>${esc(t.name)}</h1><dl class="record"><div><dt>Wins and Losses</dt><dd>${w}–${l}</dd></div><div><dt>W/L ratio</dt><dd>${w + l ? (w / (l || 1)).toFixed(2) : 'TBD'}</dd></div><div><dt>Next match</dt><dd>${next ? day(next.date).split(',')[0] : 'TBD'}</dd></div></dl></div>${t.logo ? `<div class="fig bare" id="team-mark">${mark(t)}</div>` : ''}</section>
   <section class="wrap"><h2>Roster</h2><p class="lead">Select a coach or player for their biography and stats.</p><div class="roster" id="roster">${t.players.map((p, i) => card(p, i, nick(p), [['Role', p.role], ['Specialty', p.specialty]])).join('')}</div></section>
   <section class="wrap" style="padding-top:0"><h2>Schedule and results</h2>${t.matches.length ? `<div class="matches">${[...t.matches].sort((a, b) => b.date.localeCompare(a.date)).map(m => `<div class="match"><span>${day(m.date)}</span><b>${esc(m.opponent)}</b><span class="muted">${esc(m.event)}</span><b>${m.result ? esc(m.result + ' ' + m.score) : 'Upcoming'}</b>${m.vod ? `<a href="${esc(m.vod)}" ${out}>Watch VOD</a>` : '<span></span>'}</div>`).join('')}</div>` : `<div class="empty"><p>No matches scheduled yet. When games are played, the results and VODs go here.</p><a class="btn small" href="${esc(S.socials.YouTube)}" ${out}>Our YouTube channel</a></div>`}
   <h3>Other teams</h3><div class="others">${S.teams.filter(o => o !== t).map(o => `<a class="btn small ghost" href="#team-${o.id}">${esc(o.name)}</a>`).join('')}</div></section>`;
+  if (t.logo) movable($('team-mark'), calm);
   drawer($('roster'), i => bio(t, t.players[i]));
 }
 
