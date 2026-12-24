@@ -65,8 +65,15 @@ $('years').innerHTML = Array.from({ length: y1 - y0 + 1 }, (_, i) => y0 + i).map
 /* contact */
 const copy = async (btn, text) => { const was = btn.textContent; try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; } catch { btn.textContent = 'Select and copy it'; } setTimeout(() => btn.textContent = was, 1800); };
 $('copy-mail').onclick = e => copy(e.target, S.email);
-$('contact-form').onsubmit = e => { e.preventDefault(); const a = document.createElement('a');
-  a.href = `mailto:${S.email}?subject=${encodeURIComponent($('f-topic').value + ' from ' + $('f-name').value)}&body=${encodeURIComponent($('f-message').value)}`; a.click();
+/* "Something else" opens a short topic box */
+const otherTopic = () => { const on = $('f-topic').value === 'Something else'; $('f-other-box').hidden = !on; $('f-other').required = on; };
+const countTopic = () => { const n = 60 - $('f-other').value.length; $('f-other-count').textContent = `${n} character${n === 1 ? '' : 's'} left`; };
+$('f-topic').onchange = () => { otherTopic(); if (!$('f-other-box').hidden) $('f-other').focus(); };
+$('f-other').oninput = countTopic; otherTopic(); countTopic();
+$('contact-form').onsubmit = e => { e.preventDefault(); const a = document.createElement('a'), v = i => $(i).value.trim();
+  const topic = v('f-topic') === 'Something else' ? v('f-other') || 'Something else' : v('f-topic');
+  const body = v('f-message') + `\n\nFrom: ${v('f-name')}` + (v('f-reach') ? `\nPhone or social media: ${v('f-reach')}` : '');
+  a.href = `mailto:${S.email}?subject=${encodeURIComponent(topic + ' from ' + v('f-name'))}&body=${encodeURIComponent(body.replace(/\r?\n/g, '\r\n'))}`; a.click();
   $('form-note').textContent = `Your email app should be open. Press send there. If nothing opened, write to ${S.email}.`; };
 
 /* jersey */
@@ -109,7 +116,7 @@ function go(first) {
   const h = location.hash.slice(1) || 'home', t = S.teams.find(x => 'team-' + x.id === h), part = { teams: 's-teams', partners: 's-partners' }[h], topic = { 'contact-partnership': 'Partnership', 'contact-creator': 'Content creator' }[h];
   const v = t ? 'team' : topic ? 'contact' : ['creators', 'store', 'about', 'contact'].includes(h) ? h : 'home', here = shown === v; shown = v;
   if (t) team(t); all('.view').forEach(e => e.hidden = e.id !== 'v-' + v);
-  if (topic) $('f-topic').value = topic;                          // they can still change it
+  if (topic) { $('f-topic').value = topic; otherTopic(); }                          // they can still change it
   $('jersey').hidden = !['home', 'store'].includes(v); if (!$('jersey').hidden) { const s = $('slot-' + v); if ($('jersey').parentNode !== s) s.append($('jersey')); }
   requestAnimationFrame(near);
   document.title = (t ? t.name + ' | ' : { creators: 'Content creators | ', store: 'Store | ', about: 'About | ', contact: 'Contact | ' }[v] || '') + 'Central Three eSports';
@@ -127,7 +134,7 @@ const stamp = async () => (await Promise.all(WATCH.map(async u => { const r = aw
 let opened = null, checked = Date.now();
 stamp().then(v => opened = v).catch(() => {});
 async function checkForUpdate() {
-  if (!opened || Date.now() - checked < 30000 || $('f-message').value || $('f-name').value) return;
+  if (!opened || Date.now() - checked < 30000 || ['f-message', 'f-name', 'f-other', 'f-reach'].some(i => $(i).value)) return;
   checked = Date.now();
   try { if (await stamp() !== opened) location.reload(); } catch { /* offline or mid-update: keep the current version */ }
 }
