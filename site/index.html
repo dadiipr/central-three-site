@@ -46,7 +46,7 @@
 <div class="view" id="v-team" hidden></div>
 
 <div class="view" id="v-creators" hidden>
-  <section class="wrap"><h1>Content creators</h1><p class="lead">Select a creator for their biography and social media.</p><div class="roster five" id="creators"></div></section>
+  <section class="wrap"><h1>Content creators</h1><p class="lead">Select a creator for their biography and social media.</p><div class="roster five" id="creators"></div><a class="btn after" href="#contact-creator">Become a creator</a></section>
 </div>
 
 <div class="view" id="v-store" hidden>
@@ -68,13 +68,13 @@
 <div class="view" id="v-contact" hidden>
   <section class="wrap page-head"><h1>Contact</h1>
     <div class="contact">
-      <div><p class="lead">Tryouts, partnerships or anything else, write to us or drop into Discord.</p>
+      <div><p class="lead">For tryouts, content creation, partnerships or anything else, write to us or drop into Discord.</p>
         <p class="mail"><a data-mail></a><button class="btn small ghost" id="copy-mail">Copy email</button></p>
         <ul class="plain" id="contact-links"></ul>
         <p class="muted">Monday to Friday, 9 AM to 5 PM Eastern. Weekends by appointment.</p></div>
       <form id="contact-form">
         <label for="f-name">Name or in-game name</label><input id="f-name" name="name" autocomplete="nickname" required>
-        <label for="f-topic">What’s it about?</label><select id="f-topic" name="topic"><option>Tryouts</option><option>Partnership</option><option>Store and jerseys</option><option>Something else</option></select>
+        <label for="f-topic">What’s it about?</label><select id="f-topic" name="topic"><option>Tryouts</option><option>Content creator</option><option>Partnership</option><option>Store and jerseys</option><option>Something else</option></select>
         <label for="f-message">Message</label><textarea id="f-message" name="message" rows="6" required></textarea>
         <button class="btn">Write email</button><p class="muted" id="form-note" role="status">This opens your email app with the message filled in.</p>
       </form>

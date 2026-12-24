@@ -106,14 +106,14 @@ addEventListener('click', e => { if (!e.target.closest('.bar') || e.target.close
 $('skip').onclick = e => { e.preventDefault(); $('main-content').focus(); };
 let shown = '';
 function go(first) {
-  const h = location.hash.slice(1) || 'home', t = S.teams.find(x => 'team-' + x.id === h), part = { teams: 's-teams', partners: 's-partners' }[h], partner = h === 'contact-partnership';
-  const v = t ? 'team' : partner ? 'contact' : ['creators', 'store', 'about', 'contact'].includes(h) ? h : 'home', here = shown === v; shown = v;
+  const h = location.hash.slice(1) || 'home', t = S.teams.find(x => 'team-' + x.id === h), part = { teams: 's-teams', partners: 's-partners' }[h], topic = { 'contact-partnership': 'Partnership', 'contact-creator': 'Content creator' }[h];
+  const v = t ? 'team' : topic ? 'contact' : ['creators', 'store', 'about', 'contact'].includes(h) ? h : 'home', here = shown === v; shown = v;
   if (t) team(t); all('.view').forEach(e => e.hidden = e.id !== 'v-' + v);
-  if (partner) $('f-topic').value = 'Partnership';                          // they can still change it
+  if (topic) $('f-topic').value = topic;                          // they can still change it
   $('jersey').hidden = !['home', 'store'].includes(v); if (!$('jersey').hidden) { const s = $('slot-' + v); if ($('jersey').parentNode !== s) s.append($('jersey')); }
   requestAnimationFrame(near);
   document.title = (t ? t.name + ' | ' : { creators: 'Content creators | ', store: 'Store | ', about: 'About | ', contact: 'Contact | ' }[v] || '') + 'Central Three eSports';
-  all('nav a[href^="#"]').forEach(a => a.getAttribute('href') === '#' + (partner ? 'contact' : h === 'teams' ? 'home' : h) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  all('nav a[href^="#"]').forEach(a => a.getAttribute('href') === '#' + (topic ? 'contact' : h === 'teams' ? 'home' : h) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (part) $(part).querySelector('h2').scrollIntoView({ block: 'start', behavior: here && !first && !calm ? 'smooth' : 'instant' }); else if (!first) scrollTo({ top: 0, behavior: 'instant' });
 }
 /* a link to the page you're already on still takes you back to its spot */
