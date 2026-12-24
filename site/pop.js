@@ -29,7 +29,18 @@ export function movable(box, calm) {
   const rest = () => { down = null; box.classList.remove('up', 'held'); to(REST); };
   const lean = e => { const r = box.getBoundingClientRect(); return { rx: -((e.clientY - r.top) / r.height - .5) * 34, ry: ((e.clientX - r.left) / r.width - .5) * 46 }; };
 
-  box.addEventListener('pointerdown', e => { if (e.button) return; dragged = false; down = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
+  /* Fingers: a logo leans the moment it's touched. Sideways drags move it at once; press for a moment and it moves any way.
+     A quick swipe up or down still scrolls the page, and only a clean tap opens the team. */
+  let hold = 0, grabbed = false;
+  const letGo = () => { clearTimeout(hold); grabbed = false; };
+  box.addEventListener('pointerdown', e => {
+    if (e.button || down) return; dragged = grabbed = false; down = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    if (e.pointerType === 'mouse') return;
+    box.classList.add('up'); to({ ...lean(e), x: 0, y: 0, s: 1.1 });
+    clearTimeout(hold); hold = setTimeout(() => { if (down) { grabbed = true; to({ s: 1.2 }); } }, 180);
+  });
+  box.addEventListener('touchmove', e => { if ((grabbed || dragged) && e.cancelable) e.preventDefault(); }, { passive: false });
+  box.addEventListener('contextmenu', e => { if (down && (grabbed || dragged)) e.preventDefault(); });
   box.addEventListener('pointermove', e => {
     if (down && e.pointerId === down.id) {
       const dx = e.clientX - down.x, dy = e.clientY - down.y;
@@ -37,8 +48,8 @@ export function movable(box, calm) {
       if (dragged) { const m = box.clientWidth * .34; box.classList.add('up'); to({ x: clamp(dx, m), y: clamp(dy, m), rx: clamp(-dy * .3, 38), ry: clamp(dx * .4, 52), s: 1.14 }); }
     } else if (e.pointerType === 'mouse') { box.classList.add('up'); to({ ...lean(e), x: 0, y: 0, s: 1.14 }); }
   });
-  box.addEventListener('pointerup', e => { down = null; box.classList.remove('held'); if (e.pointerType !== 'mouse' || dragged) rest(); });
-  box.addEventListener('pointercancel', rest);
+  box.addEventListener('pointerup', e => { if (down && e.pointerId !== down.id) return; if (grabbed) dragged = true; letGo(); down = null; box.classList.remove('held'); if (e.pointerType !== 'mouse' || dragged) rest(); });
+  box.addEventListener('pointercancel', () => { letGo(); rest(); });
   box.addEventListener('pointerleave', () => { if (!down) rest(); });
   box.addEventListener('dragstart', e => e.preventDefault());
   box.addEventListener('click', e => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
