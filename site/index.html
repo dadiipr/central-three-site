@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Central Three eSports</title>
+<meta name="description" content="Central Three eSports. A veteran-owned esports organization from Tampa, Orlando and Ocala, Florida.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/central-three-logo-white.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main-content" id="skip">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="#home" aria-label="Central Three eSports, home"><img src="assets/central-three-logo-white.svg" alt="" width="68" height="35"><span>Central Three</span></a>
+  <button class="burger" id="burger" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main">
+    <details><summary>Teams</summary><div class="drop" id="team-links"></div></details>
+    <a href="#store">Store</a>
+    <a href="#partners">Partners</a>
+    <details><summary>Organization</summary><div class="drop"><a href="#about">About</a><a href="#contact">Contact</a></div></details>
+    <a class="btn small" data-discord target="_blank" rel="noopener">Join Discord</a>
+  </nav>
+</header>
+
+<main id="main-content" tabindex="-1">
+<div class="view" id="v-home">
+  <section class="hero">
+    <svg class="eye" id="eye" viewBox="-20 -20 2040 1067" role="img" aria-label="Central Three logo, an eye with a 3 in the iris"><g class="lids"><path id="p-lid"/></g><g class="iris"><path id="p-iris"/></g></svg>
+    <h1>Central Three eSports</h1>
+    <div class="hero-foot"><p>Three cities. Global presence.</p><p class="acts"><a class="btn" href="#teams">See our teams</a><a class="btn ghost" data-discord target="_blank" rel="noopener">Join Discord</a></p></div>
+  </section>
+  <section class="wrap" id="s-teams"><h2>Eight games, one crest</h2><p class="lead">Pick a game to see its roster, record and schedule.</p><div class="lineup" id="lineup"></div></section>
+  <div id="slot-home"></div>
+  <section class="wrap" id="s-partners">
+    <h2>Our partners</h2>
+    <p class="lead">Every partner gets a place here and on the jersey. Open spots are marked with a question mark.</p>
+    <h3>Front of jersey</h3><div class="partners big" id="p-front"></div>
+    <h3>Back of jersey</h3><div class="partners" id="p-back"></div>
+    <a class="btn" href="#contact">Become a partner</a>
+  </section>
+</div>
+
+<div class="view" id="v-team" hidden></div>
+
+<div class="view" id="v-store" hidden>
+  <section class="wrap page-head"><h1>Store</h1><p class="lead" id="store-text">The store isn’t open yet. Jerseys come first, and you can look them over now. We’ll announce the opening on Discord.</p><a class="btn" id="store-btn" data-discord target="_blank" rel="noopener">Join Discord</a></section>
+  <div id="slot-store"></div>
+</div>
+
+<div class="view" id="v-about" hidden>
+  <section class="wrap page-head"><h1>About us</h1>
+    <div class="story"><p class="big-copy">Central Three is a veteran-owned esports organization from Florida, started by a father and son.</p>
+    <div><p>The three are Tampa, Orlando and Ocala. We play as one club for all of them, and we’re building teams across eight games.</p>
+    <p>Every player carries the same clan tag in front of their name: <strong>III</strong>. Three strokes, for Central Three.</p>
+    <p>You may still know us as C3 eSports. That was our name until December 2026.</p>
+    <p>Owner: <strong data-owner></strong></p></div></div>
+  </section>
+  <section class="wrap"><h2>Our timeline</h2><div class="years" id="years" tabindex="0" aria-label="Timeline, scrolls sideways"></div></section>
+</div>
+
+<div class="view" id="v-contact" hidden>
+  <section class="wrap page-head"><h1>Contact</h1>
+    <div class="contact">
+      <div><p class="lead">Tryouts, partnerships or anything else, write to us or drop into Discord.</p>
+        <p class="mail"><a data-mail></a><button class="btn small ghost" id="copy-mail">Copy email</button></p>
+        <ul class="plain" id="contact-links"></ul>
+        <p class="muted">Monday to Friday, 9 AM to 5 PM Eastern. Weekends by appointment.</p></div>
+      <form id="contact-form">
+        <label for="f-name">Name or in-game name</label><input id="f-name" name="name" autocomplete="nickname" required>
+        <label for="f-topic">What’s it about?</label><select id="f-topic" name="topic"><option>Tryouts</option><option>Partnership</option><option>Store and jerseys</option><option>Something else</option></select>
+        <label for="f-message">Message</label><textarea id="f-message" name="message" rows="6" required></textarea>
+        <button class="btn">Write email</button><p class="muted" id="form-note" role="status">This opens your email app with the message filled in.</p>
+      </form>
+    </div>
+  </section>
+</div>
+</main>
+
+<section class="jersey" id="jersey" aria-label="Interactive jersey">
+  <div class="stage" id="stage"><p class="wait" id="stage-wait">Loading the jersey</p></div>
+  <div class="kit">
+    <h2>The jersey</h2>
+    <p>Drag it any way you like. Up, down, sideways or diagonally.</p>
+    <fieldset class="seg" id="kit-color"><legend>Color</legend><label><input type="radio" name="color" id="c-black" value="black" checked><span>Black</span></label><label><input type="radio" name="color" id="c-white" value="white"><span>White</span></label></fieldset>
+    <div class="seg" id="kit-view" role="group" aria-label="Turn to"><button data-v="front">Front</button><button data-v="back">Back</button><button data-v="flag">Flag sleeve</button></div>
+    <label for="kit-team">Team</label><select id="kit-team"></select>
+    <div class="two"><div><label for="kit-tag">Player name</label><input id="kit-tag" maxlength="14" autocomplete="off"></div><div><label for="kit-num">Number</label><input id="kit-num" inputmode="numeric" maxlength="2" autocomplete="off"></div></div>
+  </div>
+</section>
+
+<footer>
+  <img src="assets/central-three-logo-white.svg" alt="" width="110" height="57">
+  <ul class="plain row" id="foot-links"></ul>
+  <p class="muted">© 2026 Central Three eSports. Characters are our own originals and aren’t affiliated with any game publisher.</p>
+</footer>
+
+<script src="data.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
