@@ -57,7 +57,7 @@ export function street(home) {
       const g = b.createRadialGradient(0, 0, 1, 0, 0, 40); g.addColorStop(0, '#000'); g.addColorStop(.45, 'rgba(10,0,2,.92)'); g.addColorStop(1, 'rgba(30,1,6,0)'); b.fillStyle = g; b.fillRect(-42, -42, 84, 84); });
   }
   let fresh = true; new ResizeObserver(() => fresh = true).observe(el);
-  const size = () => { if (!fresh) return; const w = el.clientWidth; if (!w) return; fresh = false; if (w === W) return; W = w; small = W < 700; const k = Math.min(devicePixelRatio, W > 1500 ? 1 : small ? 1.75 : 1.25); cv.width = Math.round(w * k); cv.height = Math.round(height * k); c.setTransform(k, 0, 0, k, 0, 0); paintStreet(Math.min(devicePixelRatio, 1.5)); if (!tex) paintBlood(); };
+  const size = () => { if (!fresh) return; const w = el.clientWidth; if (!w) return; fresh = false; if (w === W) return; W = w; small = W < 700; const k = Math.min(devicePixelRatio, small ? 2.5 : 2); cv.width = Math.round(w * k); cv.height = Math.round(height * k); c.setTransform(k, 0, 0, k, 0, 0); paintStreet(Math.min(devicePixelRatio, 2)); if (!tex) paintBlood(); };
 
   /* --- the rat --- */
   const scale = () => small ? 1 : 1.3;
@@ -72,10 +72,11 @@ export function street(home) {
     const r = rat, s = scale(), ease = (key, to, ms) => { r[key] += (to - r[key]) * (1 - Math.exp(-dt / ms)); }; let look = .05, crouch = 0, rear = 0, go = 0; if (busy) glance = now;
     if (r.do === 'to') { const d = r.goal - r.x; if (Math.abs(d) < 5) { if (r.then) { r.do = r.then; r.then = 0; r.until = now + 620; r.dir = Math.sign(x - r.x) || 1; } else plan(now, p); } else { r.dir = Math.sign(d); r.x += r.dir * Math.min(Math.abs(d), r.v * scale() * .8 * dt / 1000); go = 1; r.gait += dt * r.v / 15500; } }
     else if (r.do === 'watch' && busy) {                                    // while blood is still coming: eyes on one drop, all the way down, then back up for the next
-      if (eyeing && eyeing.done) { eyeing = null; r.rest = now + 200; r.seen = (r.seen || 0) + 1; }
-      if (!eyeing && now > (r.rest || 0)) { let best = null; for (const d of drops) if (!d.done && d.y > -560 && d.y < 20 && (!best || d.y > best.y)) best = d; eyeing = best; }
+      if (eyeing && (eyeing.done || !drops.includes(eyeing))) { eyeing = null; r.rest = now + 200; r.seen = (r.seen || 0) + 1; }
+      if (!eyeing && now > (r.rest || 0) && (r.seen || 0) >= (r.enough || 2)) { r.seen = 0; r.enough = 1 + Math.ceil(Math.random() * 3); r.do = 'to'; const n = drops.find(d => !d.done), at = n ? n.x : x, far = Math.random() < .3; r.goal = clamp(at + (far ? -Math.sign(r.x - at || 1) : Math.random() < .5 ? -1 : 1) * rnd(45, far ? 190 : 110) * s, 40, W - 40); if (Math.abs(r.goal - r.x) < 40) r.goal = clamp(r.x + (r.x > x ? -1 : 1) * 90 * s, 40, W - 40); r.v = rnd(190, 270); }      // a few drops watched, then he scurries to a new spot
+      else if (!eyeing && now > (r.rest || 0)) { let best = null; for (const d of drops) if (!d.done && d.y > -560 && d.y < 20 && (!best || d.y > best.y)) best = d; eyeing = best; if (best) r.bored = 0; else if (!r.bored) r.bored = now + rnd(700, 1200); else if (now > r.bored) { r.bored = 0; r.seen = 99; } }      // nothing falling: he gets restless
       if (eyeing) { const hx = r.x + r.dir * 20 * s, hy = TOP - 17 * s, dx = eyeing.x - hx; if (Math.abs(eyeing.x - r.x) > 16) r.dir = Math.sign(eyeing.x - r.x); look = clamp(Math.atan2(eyeing.y - hy, Math.abs(dx) + 14), -1.3, .72); rear = clamp((-look - .75) / .55, 0, 1) * .7; r.quick = 1; }
-      else if (now < (r.rest || 0)) look = .5; else { look = -.95 + .08 * Math.sin(now / 420); rear = .3; if ((r.seen || 0) >= 3) { r.seen = 0; r.do = 'to'; const n = drops.find(d => !d.done); r.goal = clamp((n ? n.x : x) + (Math.random() < .5 ? -1 : 1) * rnd(40, 90) * s, 40, W - 40); r.v = 190; } }
+      else if (now < (r.rest || 0)) look = .5; else { look = -.95 + .08 * Math.sin(now / 420); rear = .3; }
     }
     else if (r.do === 'watch') { if (r.mood === 'up') look = -.62; else if (r.mood === 'rear') { rear = 1; look = -.25; } else if (r.mood === 'lean') { look = .52; crouch = .55 + .35 * Math.sin(now / 90); } else look = .4 + .14 * Math.sin(now / 380); if (now > r.until || p > .74) plan(now, p); }
     else if (r.do === 'ready') { crouch = 1; look = .35; if (now > r.until) { r.do = 'jump'; r.t = now; r.x0 = r.x; } }

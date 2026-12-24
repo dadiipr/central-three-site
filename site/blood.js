@@ -17,12 +17,14 @@ export function dripper(home, since, rested, recover, more) {              // si
     d.v += (430 - d.v) * (1 - Math.exp(-dt / 520)); if (d.head < end) d.head = Math.min(end, d.head + run(d.head, d.v)); else if (d.head > end) d.head = end;
     if (d.pour.on && now > d.more) { d.more = now + 700; if (++shed >= SPILL && !pool.on) { pool.open(); reach(); } }      // a long pour fills the street, a short one runs off the page
     if (!d.pour.on) { d.fell += (520 - d.fell) * (1 - Math.exp(-dt / 420)); d.tail += run(d.tail, d.fell); }
-    if (d.tail >= end) { d.svg.remove(); live.delete(d); return; }
+    if (d.tail >= end) { d.mark.done = true; d.svg.remove(); live.delete(d); return; }
     if (d.head >= end && now > d.splash) { pool.land(d.x + d.at(end)[0], d.floor); d.splash = now + rnd(300, 460); }
-    if (pool.on && (d.head < end || !d.pour.on)) { const s = d.head < end ? d.head : d.tail; d.mark.x = d.x + d.at(s)[0]; d.mark.y = d.y + s - (deep - pool.height); drops.push(d.mark); } else d.mark.done = true;
+    if (pool.on && (d.head < end || !d.pour.on)) { const s = d.head < end ? d.head : d.tail; d.mark.x = d.x + d.at(s)[0]; d.mark.y = d.y + s - (deep - pool.height); drops.push(d.mark); } else if (d.pour.on && pool.on) {                                       // a heavier bead of blood slides down the stream now and then
+      if (!d.bead0) { d.mark.done = true; d.bead0 = now + 250; d.slide = 0; } if (now > d.bead0) { if (!d.slide) { d.slide = Math.max(1, end - 640); d.mark = { x: 0, y: -9999, done: false }; } d.slide += 560 * dt / 1000; if (d.slide >= end) { d.mark.done = true; d.slide = 0; d.bead0 = now + rnd(350, 900); } else { d.mark.x = d.x + d.at(d.slide)[0]; d.mark.y = d.y + d.slide - (deep - pool.height); drops.push(d.mark); } }
+    } else d.mark.done = true;
     if (!d.pour.on && d.mark.done && d.head >= end) d.mark = { x: 0, y: -9999, done: false };
     const a = Math.max(d.tail, lo + 330 - d.y), b = Math.min(d.head, hi - 330 - d.y); if (b - a < 1) { d.svg.style.visibility = 'hidden'; return; } d.svg.style.visibility = 'visible';      // only the part on screen is drawn
-    const left = [], right = [], M = Math.ceil((b - a) / 16), f = v => v.toFixed(1); for (let i = 0; i <= M; i++) { const s = a + (b - a) * i / M, x = d.at(s)[0], ripple = 1 + .13 * Math.sin(s / 31 - now / 62) + .09 * Math.sin(s / 83 - now / 105 + 1), w = Math.max(d.w * ripple * (d.tail > 0 ? clamp((s - d.tail) / 90 + .12, 0, 1) : 1), d.tail > 0 ? 0 : d.neck * clamp(1 - s / (d.neck * 7), 0, 1) ** 1.4); left.push(f(x - w) + ' ' + f(s - a)); right.unshift(f(x + w) + ' ' + f(s - a)); }
+    const left = [], right = [], M = Math.ceil((b - a) / 16), f = v => v.toFixed(1); for (let i = 0; i <= M; i++) { const s = a + (b - a) * i / M, x = d.at(s)[0], ripple = 1 + .13 * Math.sin(s / 31 - now / 62) + .09 * Math.sin(s / 83 - now / 105 + 1), w = Math.max(d.w * ripple * (d.tail > 0 ? clamp((s - d.tail) / 90 + .12, 0, 1) : 1), d.tail > 0 ? 0 : d.neck * clamp(1 - s / (d.neck * 7), 0, 1) ** 1.4) * (d.slide ? 1 + .55 * Math.exp(-(((s - d.slide) / (s > d.slide ? 9 : 26)) ** 2)) : 1); left.push(f(x - w) + ' ' + f(s - a)); right.unshift(f(x + w) + ' ' + f(s - a)); }
     d.svg.style.transform = `translate3d(${f(d.x)}px,${f(d.y + a)}px,0)`; d.run.setAttribute('d', `M${left.join('L')}L${right.join('L')}Z`);
     const tip = d.head < end && b === d.head; d.bead.setAttribute('transform', tip ? `translate(${f(d.at(b)[0])} ${f(b - a)}) scale(${f(d.w * 1.15)})` : 'scale(0)');
   };

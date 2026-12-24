@@ -137,7 +137,7 @@ addEventListener('hashchange', () => { go(); checkForUpdate(); });
 
 /* updates: visitors keep the version they opened. When they click to another page and a newer
    version is live, that page loads fresh. Never while a contact message is being written. */
-const WATCH = ['./', 'data.js', 'app.js', 'eye.js', 'styles.css', 'jersey.js', 'pop.js', 'blood.js', 'street.js', 'theme.js', 'flag.js'];
+const WATCH = ['./', 'data.js', 'app.js', 'eye.js', 'styles.css', 'jersey.js', 'pop.js', 'blood.js', 'street.js', 'theme.js', 'flag.js', 'sore.js'];
 const stamp = async () => (await Promise.all(WATCH.map(async u => { const r = await fetch(u, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) throw 0; return (r.headers.get('etag') || '').replace(/^W\/|"|-(ssl|df|gzip|br).*$/g, ''); }))).join('|');
 let opened = null, checked = Date.now();
 stamp().then(v => opened = v).catch(() => {});

@@ -49,7 +49,7 @@ export function startFlag(canvas) {
     fresh = true; return true;
   }
   function draw() {
-    const w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!w) return;
+    const w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(w < 500 ? 3 : 2, devicePixelRatio || 1); if (!w) return;
     if (w !== W || h !== H || d !== D) { W = w; H = h; D = d; canvas.width = Math.round(w * d); canvas.height = Math.round(h * d); fresh = true; }
     if (!gl && !setup()) { gl = null; if (fresh) { paint(); const c = canvas.getContext('2d'); if (c) c.drawImage(flat, 0, canvas.height * PAD[1]); fresh = false; } return; }      // no 3D on this device: a still flag
     if (gl.isContextLost()) return;

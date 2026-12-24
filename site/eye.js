@@ -2,6 +2,7 @@
 // The upper lid slides down over the iris, the way a real one does. Shapes come from the logo itself.
 import { LID, IRIS } from './logos.js';
 import { dripper } from './blood.js';
+import { soreness } from './sore.js';
 
 const CX = 1094, CY = 487, CORNER = 487, INNER = 238, RIGHT = 2000, STEP = 10;
 const NS = 'http://www.w3.org/2000/svg', clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
@@ -66,15 +67,16 @@ export function startEye(svg) {
   const at = (tab, x) => { const f = clamp(x / STEP, 0, N - 1.001), i = f | 0; return tab[i] + (tab[i + 1] - tab[i]) * (f - i); };
   const str = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z';
 
-  svg.innerHTML = `<defs><radialGradient id="eye-flush"><stop class="t0" offset=".2"/><stop class="t1" offset=".62"/><stop class="t2" offset="1"/></radialGradient><linearGradient id="eye-seep" gradientUnits="userSpaceOnUse"><stop class="sa" offset=".2" stop-opacity="0"/><stop class="sm" offset=".3" stop-opacity=".4"/><stop class="s0" offset=".42" stop-opacity="1"/><stop class="s1" offset=".68"/><stop class="s2" offset=".95"/></linearGradient><linearGradient id="eye-end" gradientUnits="userSpaceOnUse"><stop offset="0" stop-opacity="0"/><stop offset=".4" stop-opacity=".14"/><stop offset=".72" stop-opacity=".66"/><stop offset="1"/></linearGradient><radialGradient id="eye-near"><stop offset=".22"/><stop offset=".42" stop-opacity=".84"/><stop offset=".62" stop-opacity=".5"/><stop offset=".82" stop-opacity=".16"/><stop offset="1" stop-opacity="0"/></radialGradient><mask id="eye-keep" maskUnits="userSpaceOnUse" x="-20" y="-20" width="2040" height="1067"><rect x="-20" y="-20" width="2040" height="1067" fill="#fff"/><ellipse rx="185" ry="88" fill="url(#eye-near)"/><path fill="#000"/></mask><linearGradient id="eye-fade"><stop offset=".1" stop-opacity="0"/><stop offset=".82"/></linearGradient><clipPath id="eye-open"><path/></clipPath><clipPath id="eye-wet"><path/></clipPath></defs><rect x="-20" y="-20" width="2040" height="1067" fill="transparent"/><g class="wet" clip-path="url(#eye-wet)" visibility="hidden"><g class="blood"><ellipse class="flush" cx="${CX}" cy="${CY}" rx="1400" ry="720" fill="url(#eye-flush)" opacity="0"/></g><g mask="url(#eye-keep)"><g class="veins" fill="none" stroke="#d9152b" stroke-linecap="round" stroke-linejoin="round"></g></g><rect x="1700" y="-20" width="340" height="1067" fill="url(#eye-fade)"/></g><path class="end" fill="url(#eye-end)"/><g class="flow" visibility="hidden"><path fill="url(#eye-seep)"/><path fill="#d9152b" fill-opacity=".75"/></g><path class="low" fill-rule="nonzero"/><path class="lid" fill-rule="nonzero"/><path class="lid seam" fill="none" stroke-width="0" stroke-linejoin="round"/><g class="runs"></g><g clip-path="url(#eye-open)"><circle class="back"/><path class="iris" fill-rule="evenodd" d="${IRIS}"/></g>`;
-  const lidEl = svg.querySelector('.lid'), seamEl = svg.querySelector('.seam'), clipEl = svg.querySelector('#eye-open path'), wetEl = svg.querySelector('#eye-wet path'), wet = svg.querySelector('.wet'), irisEl = svg.querySelector('.iris'), upper = str(parts[0]);
-  const box = irisEl.getBBox(), rad = Math.min(box.width, box.height) / 2 || 300, back = svg.querySelector('.back'), blood = svg.querySelector('.blood'), veinsEl = svg.querySelector('.veins'), flush = svg.querySelector('.flush');
+  svg.innerHTML = `<defs><linearGradient id="eye-seep" gradientUnits="userSpaceOnUse"><stop class="sa" offset=".2" stop-opacity="0"/><stop class="sm" offset=".3" stop-opacity=".4"/><stop class="s0" offset=".42" stop-opacity="1"/><stop class="s1" offset=".68"/><stop class="s2" offset=".95"/></linearGradient><clipPath id="eye-open"><path/></clipPath></defs><rect x="-20" y="-20" width="2040" height="1067" fill="transparent"/><g class="flow" visibility="hidden"><path fill="url(#eye-seep)"/><path fill="#d9152b" fill-opacity=".75"/></g><path class="low" fill-rule="nonzero"/><path class="lid" fill-rule="nonzero"/><path class="lid seam" fill="none" stroke-width="0" stroke-linejoin="round"/><g class="runs"></g><g clip-path="url(#eye-open)"><circle class="back"/><path class="iris" fill-rule="evenodd" d="${IRIS}"/></g>`;
+  const lidEl = svg.querySelector('.lid'), seamEl = svg.querySelector('.seam'), clipEl = svg.querySelector('#eye-open path'), irisEl = svg.querySelector('.iris'), upper = str(parts[0]);
+  const box = irisEl.getBBox(), rad = Math.min(box.width, box.height) / 2 || 300, back = svg.querySelector('.back'), red = soreness(svg, CX, CY);
   back.setAttribute('cx', box.x + box.width / 2); back.setAttribute('cy', box.y + box.height / 2); back.setAttribute('r', rad * .985);
-  let net = null, strain = 0, sore = 0, clickedAt = -1e9, extra = 0, healFrom = 0, held = 0, painted = 0, jolt = 0, dartX = 0, dartY = 0, dartAt = 0; const home = svg.closest('.view') || svg.parentNode, drips = dripper(home, () => performance.now() - clickedAt, RESTED, RECOVER, () => held > 0);                  // strain is what's shown, sore is where it's heading
+  let net = null, glow = 0, where = [CX, CY, 1, 1], covered = 0, strain = 0, sore = 0, clickedAt = -1e9, extra = 0, healFrom = 0, held = 0, painted = 0, jolt = 0, dartX = 0, dartY = 0, dartAt = 0; const home = svg.closest('.view') || svg.parentNode, drips = dripper(home, () => performance.now() - clickedAt, RESTED, RECOVER, () => held > 0);                  // strain is what's shown, sore is where it's heading
   function redden() {                                                       // 0 clear, 1 fully bloodshot
-    if (!net) { const g = svg.querySelector('.veins'); net = veins(rad, (vx, vy) => { const i = Math.round(vx / STEP); return i > c0 && i < N - 6 && vy > top[i] && vy < low[i]; }).map(v => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', v.d); p.setAttribute('stroke-width', v.w.toFixed(1)); p.setAttribute('pathLength', 1); p.setAttribute('stroke-dasharray', '1 2'); g.append(p); return { ...v, p }; }); }
-    wet.setAttribute('visibility', strain > .004 ? 'visible' : 'hidden'); drawn = null; flush.setAttribute('opacity', (strain * .47).toFixed(3));
-    for (const v of net) { const g = clamp((strain - v.from) / v.span, 0, 1), q = g > 0 ? v.start + (1 - v.start) * (.09 + .91 * (1 - (1 - g) ** 1.35)) : 0; if (q === v.q) continue; v.q = q; v.p.setAttribute('visibility', q > 0 ? 'inherit' : 'hidden'); v.p.setAttribute('stroke-dashoffset', (1 - q).toFixed(3)); v.p.setAttribute('stroke-width', Math.max(1.3, v.w * (.42 + .75 * strain * g)).toFixed(1)); v.p.setAttribute('opacity', (.72 + .28 * g).toFixed(2)); }
+    if (!net) net = veins(rad, (vx, vy) => { const i = Math.round(vx / STEP); return i > c0 && i < N - 6 && vy > top[i] && vy < low[i]; }).map(v => ({ ...v, p: red.vein(v.d) }));
+    glow = strain * .47;
+    for (const v of net) { const g = clamp((strain - v.from) / v.span, 0, 1), q = g > 0 ? v.start + (1 - v.start) * (.09 + .91 * (1 - (1 - g) ** 1.35)) : 0; v.p.q = q; v.p.wide = Math.max(1.3, v.w * (.42 + .75 * strain * g)); v.p.o = .72 + .28 * g; }
+    red.regrow();
     svg.dataset.strain = strain.toFixed(2);
   }
   const lowEl = svg.querySelector('.low'); lowEl.setAttribute('d', parts.slice(1).map(str).join(''));
@@ -92,9 +94,10 @@ export function startEye(svg) {
     clipEl.setAttribute('d', str([...up, ...dn]));
     const cy = Math.max(CORNER, top[c0 + 2] + dIn[c0 + 2] * t), wu = [[INNER, cy]], wd = [], shut = clamp((t - .72) / .2, 0, 1);              // the red stays strictly between the lids, and is gone before they meet
     for (let i = c0 + 2; i < N; i += 2) { const inner = top[i] + dIn[i] * t, over = outer[i] + dOut[i] * t, b = low[i] + under[i] * (1 - shut); wu.push([i * STEP, Math.min(b, inner - clamp((inner - over) * .5, 0, 20) + shut * 22)]); wd.unshift([i * STEP, b]); }
-    wetEl.setAttribute('d', str([...wu, ...wd]) + mouth); 
+    red.shape(str([...wu, ...wd]) + mouth);
   }
-  const place = (x, y) => { const z = calm.matches ? 1 : 1 - .09 * jolt, m = `translate(${(CX + x * 195).toFixed(1)} ${(CY + y * 78).toFixed(1)}) scale(${(z * (1 - .13 * x * x)).toFixed(4)} ${(z * (1 - .05 * y * y)).toFixed(4)}) translate(${-CX} ${-CY})`; irisEl.setAttribute('transform', m); back.setAttribute('transform', m); if (strain > .004) { blood.setAttribute('transform', m); veinsEl.setAttribute('transform', m); } };                  // the veins are attached to the iris
+  let put = '';
+  const place = (x, y) => { const z = calm.matches ? 1 : 1 - .09 * jolt; where = [CX + x * 195, CY + y * 78, z * (1 - .13 * x * x), z * (1 - .05 * y * y)]; const m = `translate(${where[0].toFixed(1)} ${where[1].toFixed(1)}) scale(${where[2].toFixed(4)} ${where[3].toFixed(4)}) translate(${-CX} ${-CY})`; if (m !== put) { put = m; irisEl.setAttribute('transform', m); back.setAttribute('transform', m); } red.draw(strain, glow, where, covered); };                 // the veins are attached to the iris
 
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   let x = 0, y = 0, tx = 0, ty = 0, seenAt = -1e9, hold = 0, nextBlink = 0, blinkAt = -1, again = 0, wakeAt = performance.now() + 200, lidT = 1, raf = 0, last = 0, inView = true;
@@ -112,7 +115,7 @@ export function startEye(svg) {
     const k = 1 - Math.exp(-dt / (watching && upset < .3 ? 60 : 34)); x += (gx - x) * k; y += (gy - y) * k;
     if (sore > 0 && now - clickedAt > RESTED) { sore = Math.max(0, healFrom * (1 - (now - clickedAt - RESTED) / RECOVER)); if (sore < .8) extra = held = 0; }   // left alone, it slowly clears up
     if (Math.abs(sore - strain) > .0005) { strain += (sore - strain) * (1 - Math.exp(-dt / 160)); if (Math.abs(sore - strain) <= .0005) strain = sore; if (Math.abs(strain - painted) > .005 || strain === sore) { painted = strain; redden(); } }
-    if (jolt) { jolt *= Math.exp(-dt / 150); if (jolt < .01) jolt = 0; flush.setAttribute('opacity', (strain * .47 + jolt * (.12 + strain * .2)).toFixed(3)); }   // a quick red pulse with every click
+    if (jolt) { jolt *= Math.exp(-dt / 150); if (jolt < .01) jolt = 0; glow = strain * .47 + jolt * (.12 + strain * .2); }   // a quick red pulse with every click
     const live = calm.matches ? 0 : 1, tired = strain * strain, dx = live * (.007 * Math.sin(now / 410) + tired * .012 * Math.sin(now / 47)), dy = live * (.009 * Math.sin(now / 530 + 1) + tired * .012 * Math.sin(now / 39));
     if (!nextBlink) nextBlink = now + rnd(2200, 4200);
     if (!calm.matches && now > nextBlink && blinkAt < 0) blink(now, Math.random() < .16);
@@ -127,7 +130,7 @@ export function startEye(svg) {
     }
     const follow = y > 0 ? y * .17 : y * .045;                              // the lid follows the eye down and up
     lidT = b + follow * (1 - b); lids(lidT); place(x + dx, y + dy + b * .16);
-    svg.dataset.lid = lidT.toFixed(2);
+    { const v = lidT.toFixed(2); if (v !== svg.dataset.lid) svg.dataset.lid = v; }
     if (inView && (!calm.matches || watching || blinkAt >= 0 || wakeAt || sore !== strain || sore > 0 || jolt || drips.on || Math.hypot(x, y) > .004) || held > 0) wake();
   }
   const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
@@ -155,17 +158,16 @@ export function startEye(svg) {
     const n = Math.round(LEN * .5), first = gap.slice(0, n), m = gap[Math.round(LEN * .42)], shape = (l, r) => str([...l.map(p => [p[0], p[1] - p[2] / 2 - r]), ...[...l].reverse().map(p => [p[0], p[1] + p[2] / 2 + r])]);
     mouth = str([...film(1).map(p => [p[0], p[1]]), ...first.map(p => [p[0], p[1] - p[2] / 2 - 8]), ...[...first].reverse().map(p => [p[0], p[1] + p[2] / 2 + 8]), ...film(1).reverse().map(p => [p[0], p[2]])]);
 // veins thin out near the gap and never go in, wherever the eye is looking
-    const keep = svg.querySelector('#eye-keep'), c = gap[0], lean = Math.atan2(m[1] - c[1], m[0] - c[0]) * 180 / Math.PI; keep.children[1].setAttribute('transform', `translate(${c[0].toFixed(0)} ${c[1].toFixed(0)}) rotate(${lean.toFixed(1)})`); keep.children[2].setAttribute('d', shape(gap, 9));
-    svg.querySelector('.end').setAttribute('d', shape(gap.slice(0, n + 4), 10)); const e = svg.querySelector('#eye-end'); for (const [k, v] of [['x1', gap[0][0]], ['y1', gap[0][1]], ['x2', m[0]], ['y2', m[1]]]) e.setAttribute(k, v.toFixed(0));
+    const c = gap[0]; red.edges({ near: [c[0], c[1], Math.atan2(m[1] - c[1], m[0] - c[0])], gap: shape(gap, 9), end: shape(gap.slice(0, n + 4), 10), line: [c[0], c[1], m[0], m[1]] });
   }
   // Each run starts in the shade of the blood it leaves and is full red by the time it drips.
   for (const r of spills) if (!r.tip) { const x1 = gap[0][0] - 170, y1 = gap[0][1] - 130, ax = gap[LEN - 1][0] - x1, ay = gap[LEN - 1][1] - y1, k = ((r.x - x1) * ax + (r.y - y1) * ay) / (ax * ax + ay * ay), marks = [[.2, 'sa'], [.42, 's0'], [.68, 's1'], [.95, 's2']], i = clamp(marks.findIndex(m => m[0] > k), 1, 3), [a, b] = [marks[i - 1], marks[i]], part = clamp((k - a[0]) / (b[0] - a[0]), 0, 1);
     const g = document.createElementNS(NS, 'linearGradient'); g.id = 'eye-run' + r.n; g.setAttribute('gradientUnits', 'userSpaceOnUse'); for (const [n, v] of [['x1', r.x], ['x2', r.x], ['y1', r.y], ['y2', r.y + (r.ey - r.y) * .85]]) g.setAttribute(n, v.toFixed(1));
     g.innerHTML = `<stop class="${b[1]}" offset="0"/><stop class="s2" offset="1"/>`; g.firstChild.style.stopColor = `color-mix(in srgb, var(--${b[1]}) ${(part * 100).toFixed(0)}%, var(--${a[1]}))`; svg.querySelector('defs').append(g); r.p.style.fill = `url(#eye-run${r.n})`; }
-  const endEl = svg.querySelector('.end'); let full = 0, drawnFill = -1, wetness = -1;
+  let full = 0, drawnFill = -1, wetness = -1;
   function ooze(now, dt) {
     if (held > 0 && spills.length) full = Math.min(1, full + dt / 3000 * (full < .22 ? .55 : 1)); else if (!full) return;
-    const dry = held > 0 ? 0 : clamp((.96 - sore) / .5, 0, 1), show = (1 - dry) * clamp(full / .09, 0, 1); endEl.setAttribute('opacity', (1 - show * clamp((full - .5) / .25, 0, 1)).toFixed(2)); if (dry >= 1) { full = 0; for (const r of spills) r.len = 0; }
+    const dry = held > 0 ? 0 : clamp((.96 - sore) / .5, 0, 1), show = (1 - dry) * clamp(full / .09, 0, 1); covered = show * clamp((full - .5) / .25, 0, 1); if (dry >= 1) { full = 0; for (const r of spills) r.len = 0; }
     if (Math.abs(show - wetness) > .01 || dry >= 1) { wetness = show; flow.setAttribute('opacity', show.toFixed(2)); runs.setAttribute('opacity', show.toFixed(2)); }
     if (Math.abs(full - drawnFill) > .002) { drawnFill = full; const n = Math.max(1, Math.floor(full * (LEN - 1))), cut = gap.slice(0, n + 1).filter((_, i, l) => i % 3 === 0 || i === l.length - 1).map(p => { const k = clamp((p[0] - gap[0][0]) / (gap[LEN - 1][0] - gap[0][0]) * 2.6 - 1.45, 0, 1) * .8; return [p[0], p[1] + p[2] * k / 2, p[2] * (1 - k)]; }), end = cut[cut.length - 1], f = v => v.toFixed(1); flow.setAttribute('visibility', full > 0 ? 'visible' : 'hidden');
       const brink = film(clamp(full * 3.2, 0, 1)), band = m => 'M' + [...brink.map(p => f(p[0]) + ' ' + f(p[1])), ...cut.map(p => f(p[0]) + ' ' + f(p[1] - p[2] / 2 * m - 9))].join('L') + `Q${f(end[0] + end[2] * 1.7)} ${f(end[1] + end[2] * .62)} ` + [...[...cut].reverse().map(p => f(p[0]) + ' ' + f(p[1] + p[2] / 2 * m + 9)), ...[...brink].reverse().map(p => f(p[0]) + ' ' + f(p[2]))].join('L') + 'Z'; flow.children[0].setAttribute('d', band(1)); const lit = cut.filter(p => p[0] > gap[Math.round(LEN * .34)][0]).slice(0, -3); flow.children[1].setAttribute('d', lit.length > 4 ? 'M' + lit.map((p, i) => f(p[0]) + ' ' + f(p[1] - p[2] * .24 - 2.4 * Math.sin(i / (lit.length - 1) * 3.14))).join('L') + 'L' + [...lit].reverse().map((p, i) => f(p[0]) + ' ' + f(p[1] - p[2] * .24 + 2.4 * Math.sin(i / (lit.length - 1) * 3.14))).join('L') + 'Z' : ''); }
@@ -192,5 +194,5 @@ export function startEye(svg) {
     if (sore >= .999 && !calm.matches && ++extra >= FIRST) held = Math.min(HELD, held + 1);
     sore = Math.min(1, sore + 1 / CLICKS); healFrom = sore; jolt = 1; blink(clickedAt); wake(); });
   new IntersectionObserver(e => { inView = e[e.length - 1].isIntersecting; last = 0; if (inView) wake(); }).observe(svg);
-  lids(calm.matches ? 0 : 1); place(0, 0); wake();
+  drawn = null; lids(calm.matches ? 0 : 1); place(0, 0); wake();
 }
