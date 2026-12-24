@@ -65,8 +65,8 @@ input,select,textarea{width:100%;min-height:50px;font:inherit;color:#fff;backgro
 /* partners */
 .partners{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.partners.big{grid-template-columns:repeat(3,minmax(0,1fr))}
 .partner{display:grid;place-items:center;aspect-ratio:3/2;text-decoration:none;border-radius:4px;border:1.5px dashed #55555a;color:#8f8f95;font-weight:800;font-stretch:125%;font-size:34px;transition:transform .25s var(--pop),border-color .15s,color .15s}
-.big .partner{aspect-ratio:5/2;font-size:58px}.partner img{width:52%;max-height:62%;object-fit:contain}.partner.on{border:0;background:#1f1f22}
-.partner:hover,.partner:focus-visible{transform:scale(1.05);border-color:#fff;color:#fff}.partner.on:hover{background:#38383d}
+.big .partner{aspect-ratio:5/2;font-size:58px}.partner img{width:52%;max-height:62%;object-fit:contain}.partner.on{border:0;background:none}
+.partner:hover,.partner:focus-visible{transform:scale(1.05);border-color:#fff;color:#fff}
 #s-partners .btn{margin-top:36px}
 
 /* team page */

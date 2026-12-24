@@ -103,6 +103,8 @@ export class JerseyMesh {
         vec3 cf=texture2D(tF,uv).rgb, cb=texture2D(tB,vec2(1.-uv.x,uv.y)).rgb;
         vec3 col=vO.z>0.?cf:cb;
         if(neck<.034||(arm&&cuff<.03)) col=trim*(.93+.07*step(.5,fract((neck<.034?atan(vO.x,vO.z)*28.:vO.z*70.))));
+        // Thin side line. Never drawn narrower than a pixel, and soft at its edges, so it stays solid while the jersey moves.
+        float lw=fwidth(vO.z), lh=max(.007,lw*.8); if(!arm) col=mix(col,trim,.85*(1.-smoothstep(lh-lw*.5,lh+lw*.5,abs(vO.z))));
         // Sleeve prints. Sampled everywhere, then faded in, so no edge shows around them.
         float up=((hs-.5)*-.555); vec2 fF=vec2(-vO.z/.24,(up+.011)/.1286)+.5, fN=vec2(vO.z/.225,up/.225)+.5;
         vec3 fl=texture2D(tFlag,clamp(fF,0.,1.)).rgb; float nu=texture2D(tNum,clamp(fN,0.,1.)).r;
