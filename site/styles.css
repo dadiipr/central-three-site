@@ -101,7 +101,7 @@ input,select,textarea{width:100%;min-height:50px;font:inherit;color:#fff;backgro
 .mark:hover{transform:scale(1.04)}.mark b{display:block;font-size:22px;line-height:1.15;font-stretch:115%;margin:3px 0 6px}.mark p{margin:0;font-size:15px;color:var(--soft)}.mark small{font-size:15px}
 .year .none{grid-column:1/-1;padding:26px 14px;color:var(--soft)}
 .mail{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:28px 0;font-size:clamp(20px,2.2vw,28px);font-weight:700}.contact ul a{display:inline-flex;min-height:44px;align-items:center;font-weight:600;transition:transform .2s var(--pop)}.contact ul a:hover{transform:translateX(5px)}
-.contact ul{margin-bottom:22px}form label:first-child{margin-top:0}.hint{margin:6px 0 0;font-size:14px;color:var(--soft)}.opt{font-weight:400;color:var(--soft)}form .btn{margin:20px 0 14px}
+.contact ul{margin-bottom:22px}form>label:first-child{margin-top:0}.hint{margin:6px 0 0;font-size:14px;color:var(--soft)}.opt{font-weight:400;color:var(--soft)}form .btn{margin:20px 0 14px}
 
 footer{border-top:1px solid #222;padding:48px clamp(16px,4vw,48px);display:grid;gap:22px}
 .row{display:flex;flex-wrap:wrap;gap:4px 26px}.row a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;transition:transform .2s var(--pop)}.row a:hover{transform:translateY(-2px) scale(1.06)}footer .muted{margin:0}
