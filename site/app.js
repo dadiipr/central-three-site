@@ -100,4 +100,17 @@ function go(first) {
   all('nav a[href^="#"]').forEach(a => a.getAttribute('href') === '#' + h ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (part) $(part).scrollIntoView({ behavior: 'auto' }); else if (!first) scrollTo({ top: 0, behavior: 'instant' });
 }
-addEventListener('hashchange', () => go()); go(true);
+addEventListener('hashchange', () => { go(); checkForUpdate(); });
+
+/* updates: visitors keep the version they opened. When they click to another page and a newer
+   version is live, that page loads fresh. Never while a contact message is being written. */
+const WATCH = ['./', 'data.js', 'app.js', 'styles.css', 'jersey.js'];
+const stamp = async () => (await Promise.all(WATCH.map(async u => { const r = await fetch(u, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) throw 0; return (r.headers.get('etag') || '').replace(/^W\/|"|-(ssl|df|gzip|br).*$/g, ''); }))).join('|');
+let opened = null, checked = Date.now();
+stamp().then(v => opened = v).catch(() => {});
+async function checkForUpdate() {
+  if (!opened || Date.now() - checked < 30000 || $('f-message').value || $('f-name').value) return;
+  checked = Date.now();
+  try { if (await stamp() !== opened) location.reload(); } catch { /* offline or mid-update: keep the current version */ }
+}
+go(true);
