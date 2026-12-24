@@ -60,6 +60,7 @@ input,select,textarea{width:100%;min-height:50px;font:inherit;color:#fff;backgro
 .seg{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0 0 12px}.seg legend{margin-top:0}.seg label{margin:0;position:relative}.seg input{position:absolute;opacity:0;inset:0;min-height:0;height:100%}
 .seg button,.seg span{display:flex;align-items:center;min-height:46px;padding:0 18px;background:none;color:#fff;border:1.5px solid #6b6b70;border-radius:4px}
 .seg button:hover,.seg label:hover span{transform:translateY(-2px) scale(1.05);border-color:#fff}.seg button[aria-pressed=true],.seg input:checked+span{background:#fff;color:#000;border-color:#fff}.seg input:focus-visible+span{outline:3px solid #fff;outline-offset:3px}
+.seg .seg-label,.seg .seg-label:hover{flex-basis:100%;display:block;min-height:0;padding:0;border:0;font-weight:600;font-stretch:100%;font-size:15px;margin:10px 0 -1px;cursor:default;transform:none}
 .two{display:grid;grid-template-columns:2fr 1fr;gap:12px}
 
 /* partners */
