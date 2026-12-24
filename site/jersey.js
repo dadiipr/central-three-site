@@ -6,10 +6,11 @@ const lid = new Path2D(LID), iris = new Path2D(IRIS), david = new Path2D(DAVID);
 const W = 1660, H = 2048, S = W / 1.5;            // pixels per jersey unit
 const px = x => (x + .75) * S, py = y => (.7 - y) * S;
 export const COLORS = {
-  black: { base: '#0b0b0c', ink: '#ffffff', tone: 'rgba(255,255,255,.055)', trim: '#f4f4f4' },
-  white: { base: '#f3f3f1', ink: '#0a0a0a', tone: 'rgba(0,0,0,.06)', trim: '#0c0c0d' }
+  black: { base: '#0b0b0c', ink: '#ffffff', tone: 'rgba(255,255,255,.12)', trim: '#f4f4f4' },
+  white: { base: '#f3f3f1', ink: '#0a0a0a', tone: 'rgba(0,0,0,.10)', trim: '#0c0c0d' }
 };
 
+const SWEEP = [.5, .47, -32, 1.12];               // center x, center y, tilt, size
 function drawLogo(c, x, y, w) {
   c.save(); c.translate(px(x) - w * S / 2, py(y) - w * S * .2567); c.scale(w * S / 2000, w * S / 2000);
   c.fill(lid, 'evenodd'); c.fill(iris, 'evenodd'); c.restore();
@@ -35,35 +36,35 @@ function partner(c, p, x, y, w, h) {
 function drawSide(cv, side, o) {
   const c = cv.getContext('2d'), k = COLORS[o.color];
   c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = k.base; c.fillRect(0, 0, W, H);
-  // Tonal eyelid sweep. Each team gets its own angle and scale.
-  const t = o.teamIndex || 0; c.fillStyle = k.tone;
-  c.save(); c.translate(W / 2, H * .56); if (side === 'back') c.scale(-1, 1);
-  c.rotate((-62 + t * 17) * Math.PI / 180);
-  for (let i = 0; i < 3; i++) { const s = (1.05 + (t % 3) * .16) * (1 + i * .42); c.save(); c.scale(s, s); c.translate(-1000, -513); c.fill(lid, 'evenodd'); c.restore(); }
-  c.restore();
+  // One huge logo in a quiet tone, so its curves sweep across the jersey. Identical on every team.
+  c.fillStyle = k.tone; c.save(); c.translate(W * SWEEP[0], H * SWEEP[1]); c.rotate(SWEEP[2] * Math.PI / 180); c.scale(SWEEP[3], SWEEP[3]); c.translate(-1000, -513);
+  c.fill(lid, 'evenodd'); c.fill(iris, 'evenodd'); c.restore();
   c.fillStyle = k.ink;
   if (side === 'front') {
     drawLogo(c, .2, .27, .27);                                  // over the heart
-    text(c, String(o.number), -.2, .265, .19, .27, 900);        // right chest
     o.front.forEach((p, i) => partner(c, p, (i % 3 - 1) * .285, i < 3 ? -.66 : -.86, .245, .15));
   } else {
     text(c, o.tag, 0, .37, .1, .66);
-    text(c, 'CENTRAL', 0, .19, .17, .74, 900); text(c, 'THREE', 0, .035, .17, .74, 900);
-    text(c, 'eSPORTS', 0, -.09, .085, .6, 600);
-    text(c, o.team, 0, -.27, .058, .6, 600);
+    ['Central', 'Three', 'eSports'].forEach((w, i) => text(c, w, 0, .2 - i * .15, .155, .74, 900));
+    text(c, o.team, 0, -.29, .058, .6, 600);
     o.back.forEach((p, i) => partner(c, p, (i % 3 - 1) * .235, i < 3 ? -.72 : -.87, .19, .11));
   }
 }
-function flagCanvas() {
-  const cv = document.createElement('canvas'); cv.width = 988; cv.height = 520; const c = cv.getContext('2d');
-  for (let i = 0; i < 13; i++) { c.fillStyle = i % 2 ? '#fff' : '#b31942'; c.fillRect(0, i * 40, 988, 40); }
-  c.fillStyle = '#0a3161'; c.fillRect(0, 0, 395, 280); c.fillStyle = '#fff';
+function drawFlag(cv, k) {                       // black and white flag, outlined in the jersey's lettering color
+  const c = cv.getContext('2d'), dark = '#0b0b0c'; c.fillStyle = k.ink; c.fillRect(0, 0, 1008, 540); c.save(); c.translate(10, 10);
+  for (let i = 0; i < 13; i++) { c.fillStyle = i % 2 ? '#fff' : dark; c.fillRect(0, i * 40, 988, 40); }
+  c.fillStyle = dark; c.fillRect(0, 0, 395, 280); c.fillStyle = '#fff';
   for (let r = 0; r < 9; r++) for (let q = 0; q < (r % 2 ? 5 : 6); q++) {
     const x = 395 / 12 * (r % 2 ? 2 * q + 2 : 2 * q + 1), y = 28 * (r + 1); c.beginPath();
     for (let a = 0; a < 10; a++) { const R = a % 2 ? 6.1 : 16, th = -Math.PI / 2 + a * Math.PI / 5; c.lineTo(x + R * Math.cos(th), y + R * Math.sin(th)); }
     c.fill();
   }
-  return cv;
+  c.restore();
+}
+function drawNumber(cv, n) {                     // white on black, used as a stencil on the right shoulder
+  const c = cv.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, 512, 512); c.fillStyle = '#fff';
+  c.font = '900 expanded 430px Archivo, "Arial Black", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  const m = c.measureText(n), k = Math.min(1, 480 / m.width); c.save(); c.translate(256, 256); c.scale(k, 1); c.fillText(n, 0, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); c.restore();
 }
 
 let geoP;
@@ -81,14 +82,16 @@ export class JerseyMesh {
   constructor(geo, aniso = 8) {
     const tex = cv => { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; return t; };
     this.cv = ['front', 'back'].map(() => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; });
-    this.tex = this.cv.map(tex); this.flag = tex(flagCanvas());
-    this.u = { tF: { value: this.tex[0] }, tB: { value: this.tex[1] }, tFlag: { value: this.flag }, trim: { value: new THREE.Color() }, inner: { value: new THREE.Color() } };
+    this.tex = this.cv.map(tex);
+    const small = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+    this.fc = small(1008, 540); this.nc = small(512, 512); this.flag = tex(this.fc); this.num = tex(this.nc);
+    this.u = { tF: { value: this.tex[0] }, tB: { value: this.tex[1] }, tFlag: { value: this.flag }, tNum: { value: this.num }, ink: { value: new THREE.Color() }, trim: { value: new THREE.Color() }, inner: { value: new THREE.Color() } };
     const m = this.mat = new THREE.MeshPhysicalMaterial({ roughness: .78, sheen: .35, sheenRoughness: .5, side: THREE.DoubleSide, alphaToCoverage: true });
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, this.u);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vO; uniform sampler2D tF,tB,tFlag; uniform vec3 trim,inner;`).replace('#include <map_fragment>', `
+        varying vec3 vO; uniform sampler2D tF,tB,tFlag,tNum; uniform vec3 trim,inner,ink;`).replace('#include <map_fragment>', `
         vec3 A=vec3(.38,-.405,0.); vec3 q=vec3(abs(vO.x)-.40,vO.y-.385,vO.z); float hs=dot(q,A)/dot(A,A);
         float neck=(length((vO-vec3(0.,.74,.08))/vec3(.20,.27,.22))-1.)*.2;
         float rad=length(q-A*hs); bool arm=hs>.12&&rad<.25&&abs(vO.x)>.47;
@@ -99,8 +102,10 @@ export class JerseyMesh {
         vec3 col=vO.z>0.?cf:cb;
         if(neck<.034||(arm&&cuff<.03)) col=trim*(.93+.07*step(.5,fract((neck<.034?atan(vO.x,vO.z)*28.:vO.z*70.))));
         if(!arm&&abs(vO.z)<.007) col=mix(col,trim,.85);
-        if(arm&&vO.x>0.&&dot(vO-vec3(.4,.385,0.),vec3(.73,.685,0.))>0.&&gl_FrontFacing){ vec2 f=vec2(-vO.z/.235,((hs-.52)*-.555)/.1237)+.5;
-          vec2 b=abs(f-.5); if(max(b.x,b.y)<.5) col=texture2D(tFlag,f).rgb; }
+        float sx=sign(vO.x);
+        if(arm&&gl_FrontFacing&&dot(vec2(abs(vO.x)-.4,vO.y-.385),vec2(.73,.685))>0.){
+          if(sx>0.){ vec2 f=vec2(-vO.z/.24,((hs-.52)*-.555)/.1286)+.5; vec2 b=abs(f-.5); if(max(b.x,b.y)<.5) col=texture2D(tFlag,f).rgb; }
+          else { vec2 f=vec2(vO.z/.21,((hs-.5)*-.555)/.21)+.5; vec2 b=abs(f-.5); if(max(b.x,b.y)<.5) col=mix(col,ink,texture2D(tNum,f).r); } }
         vec2 w=vO.xy*230.; float fd=1.-smoothstep(.25,.9,fwidth(w.x)+fwidth(w.y));
         col*=1.-.13*fd*smoothstep(.2,.9,sin(w.x*2.)*sin(w.y*2.));
         if(!gl_FrontFacing) col=inner*.42;
@@ -109,10 +114,10 @@ export class JerseyMesh {
     this.mesh = new THREE.Mesh(geo, m);
   }
   paint(o) {
-    drawSide(this.cv[0], 'front', o); drawSide(this.cv[1], 'back', o);
-    this.tex.forEach(t => t.needsUpdate = true); this.u.trim.value.set(COLORS[o.color].trim); this.u.inner.value.set(COLORS[o.color].base);
+    drawSide(this.cv[0], 'front', o); drawSide(this.cv[1], 'back', o); drawFlag(this.fc, COLORS[o.color]); drawNumber(this.nc, String(o.number));
+    [...this.tex, this.flag, this.num].forEach(t => t.needsUpdate = true); this.u.ink.value.set(COLORS[o.color].ink); this.u.trim.value.set(COLORS[o.color].trim); this.u.inner.value.set(COLORS[o.color].base);
   }
-  dispose() { this.tex.forEach(t => t.dispose()); this.flag.dispose(); this.mat.dispose(); }
+  dispose() { this.tex.forEach(t => t.dispose()); this.flag.dispose(); this.num.dispose(); this.mat.dispose(); }
 }
 export function studio(renderer, k = 1) {
   const s = new THREE.Scene(), add = (x, y, z, w, h, i) => {
@@ -123,8 +128,8 @@ export function studio(renderer, k = 1) {
 }
 export { THREE };
 
-const VIEWS = { front: [.06, -.28], back: [.06, Math.PI - .28], flag: [.12, -1.05] };
-export async function mountJersey(host, opts) {
+const VIEWS = { front: [0, 0], back: [0, Math.PI], flag: [.12, -1.05], number: [.12, 1.05] };
+export async function mountJersey(host, opts, onView = () => {}) {
   try { await Promise.all([800, 900, 600].map(w => document.fonts.load(`${w} expanded 40px Archivo`))); } catch {}
   const geo = await geometry(), cv = document.createElement('canvas');
   const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
@@ -141,23 +146,26 @@ export async function mountJersey(host, opts) {
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const q = new THREE.Quaternion(), E = new THREE.Euler(), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
   const turn = (dx, dy) => pivot.quaternion.premultiply(q.setFromAxisAngle(Y, dx)).premultiply(q.setFromAxisAngle(X, dy));
-  let target = null, vx = 0, vy = 0, drag = null, idle = !still, raf = 0, dead = false, seen = true, t0 = performance.now();
-  const go = (v, now) => { target = new THREE.Quaternion().setFromEuler(E.set(VIEWS[v][0], VIEWS[v][1], 0)); if (now) { pivot.quaternion.copy(target); target = null; } wake(); };
+  let prev = 0, target = null, drag = null, idle = !still, raf = 0, dead = false, seen = true, t0 = performance.now();
+  const pose = v => new THREE.Quaternion().setFromEuler(new THREE.Euler(VIEWS[v][0], VIEWS[v][1], 0));
+  const go = (v, now) => { onView(v); target = pose(v); if (now) { pivot.quaternion.copy(target); target = null; } wake(); };
   function frame(t) {
-    raf = 0; if (dead) return; let more = false;
-    if (target) { pivot.quaternion.slerp(target, still ? 1 : .13); if (pivot.quaternion.angleTo(target) < .004) target = null; else more = true; }
-    else if (!drag && Math.abs(vx) + Math.abs(vy) > .0004) { turn(vx, vy); vx *= .94; vy *= .94; more = true; }
-    else if (idle && !drag) { pivot.quaternion.setFromEuler(E.set(.06, -.28 + Math.sin((t - t0) / 1700) * .35, 0)); more = true; }
-    r.render(scene, cam); if (more && seen) wake();
+    raf = 0; if (dead) return; let more = false; const dt = Math.min(100, t - (prev || t - 16)); prev = t;
+    if (target) { pivot.quaternion.slerp(target, still ? 1 : 1 - Math.exp(-dt / 115)); if (pivot.quaternion.angleTo(target) < .004) target = null; else more = true; }
+    else if (idle && !drag) { pivot.quaternion.setFromEuler(E.set(0, Math.sin((t - t0) / 1700) * .3, 0)); more = true; }
+    r.render(scene, cam); if (more && seen) wake(); else prev = 0;
   }
   const wake = () => { if (!raf && !dead) raf = requestAnimationFrame(frame); };
-  cv.onpointerdown = e => { idle = false; target = null; vx = vy = 0; drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); cv.classList.add('held'); };
-  cv.onpointermove = e => { if (!drag) return; vx = (e.clientX - drag[0]) * .009; vy = (e.clientY - drag[1]) * .009; turn(vx, vy); drag = [e.clientX, e.clientY]; wake(); };
-  cv.onpointerup = cv.onpointercancel = () => { drag = null; cv.classList.remove('held'); if (still) vx = vy = 0; wake(); };
-  cv.onkeydown = e => { const d = { ArrowLeft: [-.18, 0], ArrowRight: [.18, 0], ArrowUp: [0, -.18], ArrowDown: [0, .18] }[e.key]; if (d) { e.preventDefault(); idle = false; target = null; turn(...d); wake(); } };
-  const fit = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cam.aspect = w / h; cam.position.z = Math.max(5.1, 4.4 / cam.aspect); cam.updateProjectionMatrix(); wake(); };
+  // Letting go settles the jersey on whichever side is closest.
+  const settle = () => go(Object.keys(VIEWS).reduce((a, b) => pivot.quaternion.angleTo(pose(b)) < pivot.quaternion.angleTo(pose(a)) ? b : a));
+  let keyT = 0;
+  cv.onpointerdown = e => { if (drag) return; idle = false; target = null; clearTimeout(keyT); drag = [e.clientX, e.clientY, e.pointerId]; cv.setPointerCapture(e.pointerId); cv.classList.add('held'); };
+  cv.onpointermove = e => { if (!drag || e.pointerId !== drag[2]) return; turn((e.clientX - drag[0]) * .009, (e.clientY - drag[1]) * .009); drag[0] = e.clientX; drag[1] = e.clientY; wake(); };
+  cv.onpointerup = cv.onpointercancel = cv.onlostpointercapture = e => { if (!drag || e.pointerId !== drag[2]) return; drag = null; cv.classList.remove('held'); settle(); };
+  cv.onkeydown = e => { const d = { ArrowLeft: [-.18, 0], ArrowRight: [.18, 0], ArrowUp: [0, -.18], ArrowDown: [0, .18] }[e.key]; if (d) { e.preventDefault(); idle = false; target = null; turn(...d); wake(); clearTimeout(keyT); keyT = setTimeout(settle, 700); } };
+  const fit = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cam.aspect = w / h; cam.position.z = Math.max(4.75, 4.3 / cam.aspect); cam.updateProjectionMatrix(); wake(); };
   const ro = new ResizeObserver(fit), io = new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) wake(); }); ro.observe(host); io.observe(host);
   const set = o => { j.paint(o); wake(); };
   set(opts); go('front', true); fit();
-  return { set, view: v => { idle = false; vx = vy = 0; go(v); }, dispose() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); j.dispose(); scene.environment.dispose(); r.dispose(); r.forceContextLoss(); cv.remove(); } };
+  return { set, view: v => { idle = false; clearTimeout(keyT); go(v); }, dispose() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); j.dispose(); scene.environment.dispose(); r.dispose(); r.forceContextLoss(); cv.remove(); } };
 }

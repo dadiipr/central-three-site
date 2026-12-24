@@ -1,4 +1,4 @@
-import { LID, IRIS } from './logos.js';
+import { startEye } from './eye.js';
 const S = window.SITE, $ = i => document.getElementById(i), all = (q, r = document) => [...r.querySelectorAll(q)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const out = 'target="_blank" rel="noopener"', MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -6,7 +6,7 @@ const char = t => `assets/characters/${t.id}.webp`;
 
 /* shared links */
 all('[data-discord]').forEach(a => a.href = S.discord);
-all('[data-owner]').forEach(e => e.textContent = S.owner);
+$('owners').innerHTML = S.owners.map(o => `<li>${esc(o.name)}${o.tag ? ` <span>(${esc(o.tag)})</span>` : ''}</li>`).join('');
 all('[data-mail]').forEach(a => { a.href = 'mailto:' + S.email; a.textContent = S.email; });
 const links = [['Discord', S.discord], ...Object.entries(S.socials)].map(([n, u]) => `<li><a href="${esc(u)}" ${out}>${esc(n)}</a></li>`).join('');
 $('contact-links').innerHTML = links; $('foot-links').innerHTML = links + `<li><a href="mailto:${esc(S.email)}">${esc(S.email)}</a></li>`;
@@ -18,40 +18,42 @@ if (/^https:\/\//.test(S.storeUrl || '')) {
 }
 
 /* home */
-$('p-lid').setAttribute('d', LID); $('p-iris').setAttribute('d', IRIS);
-const eye = $('eye'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-if (!calm) {
-  addEventListener('pointermove', e => { if (e.pointerType === 'touch' || $('v-home').hidden) return; const b = eye.getBoundingClientRect(); if (b.bottom < 0) return;
-    const x = (e.clientX - b.left - b.width / 2) / innerWidth, y = (e.clientY - b.top - b.height / 2) / innerHeight; $('p-iris').style.transform = `translate(${x * 90}px,${Math.max(-26, Math.min(26, y * 60))}px)`; });
-  eye.addEventListener('click', () => { eye.classList.remove('blink'); void eye.getBoundingClientRect(); eye.classList.add('blink'); });
-}
+startEye($('eye'));
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('team-links').innerHTML = S.teams.map(t => `<a href="#team-${t.id}">${esc(t.name)}</a>`).join('');
 $('lineup').innerHTML = S.teams.map(t => `<a class="game" href="#team-${t.id}"><span class="fig" style="display:block"><img src="${char(t)}" alt="" width="960" height="1200" loading="lazy"></span><strong>${esc(t.name)}</strong><small>${t.players.some(p => p.name) ? 'See the roster' : 'Roster TBD'}</small></a>`).join('');
-const slot = p => p ? `<a class="partner on" href="${esc(p.url)}" ${out} aria-label="${esc(p.name)}, opens their website"><img src="${esc(p.logo)}" alt="${esc(p.name)}"></a>` : `<a class="partner" href="#contact" aria-label="Open partner spot. Contact us">?</a>`;
+const slot = p => p ? `<a class="partner on" href="${esc(p.url)}" ${out} aria-label="${esc(p.name)}, opens their website"><img src="${esc(p.logo)}" alt="${esc(p.name)}"></a>` : `<a class="partner" href="#contact-partnership" aria-label="Open partner spot. Contact us about a partnership">?</a>`;
 $('p-front').innerHTML = S.partnersFront.map(slot).join(''); $('p-back').innerHTML = S.partnersBack.map(slot).join('');
 
 /* team pages */
 const ghost = `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="76" r="40" fill="#5b5b60"/><path d="M18 200c4-52 36-76 82-76s78 24 82 76z" fill="#5b5b60"/><text x="100" y="95" text-anchor="middle" font-size="54" font-weight="800" fill="#d5d5d8" font-family="Archivo,Arial" style="font-stretch:125%">?</text></svg>`;
 const nick = p => p.name ? `${S.clanTag} ${p.name}` : 'TBD';
-function bio(t, p) {
-  const soc = p.socials || {}, names = ['X', 'Twitch', 'YouTube', 'Instagram'];
-  return `<div><h3>${esc(nick(p))}</h3><p>${p.bio ? esc(p.bio) : 'This spot is open. The bio goes up when the player is announced.'}</p>
-    <ul class="plain">${names.map(n => soc[n] ? `<li><a href="${esc(soc[n])}" ${out}>${n}</a></li>` : p.name ? '' : `<li class="off">${n} TBD</li>`).join('')}</ul></div>
-    <div><dl><div><dt>Current rank</dt><dd>${esc(p.rank || 'TBD')}</dd></div>${t.stats.map(s => `<div><dt>${esc(s)}</dt><dd>${esc(p.stats?.[s] || 'TBD')}</dd></div>`).join('')}</dl>
+const ORDER = ['Instagram', 'X', 'YouTube', 'Twitch'];
+const socials = p => { const soc = p.socials || {}, names = [...ORDER, ...Object.keys(soc).filter(n => !ORDER.includes(n))];
+  return `<ul class="plain">${names.map(n => soc[n] ? `<li><a href="${esc(soc[n])}" ${out}>${esc(n)}</a></li>` : p.name ? '' : `<li class="off">${esc(n)} TBD</li>`).join('')}</ul>`; };
+const bio = (t, p) => `<div><h3>${esc(nick(p))}</h3><p>${p.bio ? esc(p.bio) : `This spot is open. The biography goes up when the ${esc((p.role || 'player').toLowerCase())} is announced.`}</p>${socials(p)}</div>
+    <div><dl><div><dt>Rank</dt><dd>${esc(p.rank || 'TBD')}</dd></div>${t.stats.map(s => `<div><dt>${esc(s)}</dt><dd>${esc(p.stats?.[s] || 'TBD')}</dd></div>`).join('')}</dl>
     ${p.tracker ? `<a class="btn small" href="${esc(p.tracker)}" ${out}>Full stats on tracker</a>` : '<p class="off" style="margin:14px 0 0">Tracker link TBD</p>'}</div>`;
+const card = (p, i, name, rows) => `<button class="player" data-i="${i}" aria-expanded="false"><span class="shot">${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy">` : ghost}</span><b>${esc(name)}</b>${rows.map(([k, v]) => `<span class="l">${k} <i>${esc(v || 'TBD')}</i></span>`).join('')}</button>`;
+/* cards that open a panel under their row */
+function drawer(grid, html, cls = '') {
+  let openCard = null, panel = null, gw = 0;
+  const place = () => { const cards = all('.player', grid), top = openCard.offsetTop; cards.filter(c => c.offsetTop === top).pop().after(panel); };
+  grid.onclick = e => { const c = e.target.closest('.player'); if (!c) return; const same = c === openCard; panel?.remove(); openCard?.setAttribute('aria-expanded', 'false'); openCard = panel = null; if (same) return;
+    openCard = c; c.setAttribute('aria-expanded', 'true'); panel = document.createElement('div'); panel.className = 'bio ' + cls; panel.innerHTML = html(+c.dataset.i); place(); panel.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); };
+  new ResizeObserver(() => { if (openCard && grid.clientWidth && grid.clientWidth !== gw) { panel.remove(); place(); } gw = grid.clientWidth; }).observe(grid);
 }
+/* creators */
+$('creators').innerHTML = S.creators.map((p, i) => card(p, i, p.name || 'TBD', [['Category', p.category]])).join('');
+drawer($('creators'), i => { const p = S.creators[i]; return `<div><h3>${esc(p.name || 'TBD')}</h3><p>${p.bio ? esc(p.bio) : 'This spot is open. The biography goes up when the creator is announced.'}</p>${socials(p)}</div>`; }, 'solo');
 function team(t) {
   const w = t.matches.filter(m => m.result === 'W').length, l = t.matches.filter(m => m.result === 'L').length, next = t.matches.filter(m => !m.result).sort((a, b) => a.date.localeCompare(b.date))[0];
   const day = d => { const [y, m, n] = d.split('-'); return `${MON[m - 1]} ${+n}, ${y}`; };
-  $('v-team').innerHTML = `<section class="team-top"><div><h1>${esc(t.name)}</h1><dl class="record"><div><dt>Win and loss</dt><dd>${w}–${l}</dd></div><div><dt>Win rate</dt><dd>${w + l ? Math.round(w / (w + l) * 100) + '%' : 'TBD'}</dd></div><div><dt>Next match</dt><dd>${next ? day(next.date).split(',')[0] : 'TBD'}</dd></div></dl></div><img src="${char(t)}" alt="Original character in the Central Three jersey" width="960" height="1200"></section>
-  <section class="wrap"><h2>Roster</h2><p class="lead">Select a player for their bio, rank and stats. Specialty is what they play most, not all they play.</p><div class="roster" id="roster">${t.players.map((p, i) => `<button class="player" data-i="${i}" aria-expanded="false"><span class="shot">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : ghost}</span><b>${esc(nick(p))}</b><span class="l">Role <i>${esc(p.role || 'TBD')}</i></span><span class="l">Specialty <i>${esc(p.specialty || 'TBD')}</i></span></button>`).join('')}</div></section>
+  $('v-team').innerHTML = `<section class="team-top"><div><h1>${esc(t.name)}</h1><dl class="record"><div><dt>Wins and Losses</dt><dd>${w}–${l}</dd></div><div><dt>W/L ratio</dt><dd>${w + l ? (w / (l || 1)).toFixed(2) : 'TBD'}</dd></div><div><dt>Next match</dt><dd>${next ? day(next.date).split(',')[0] : 'TBD'}</dd></div></dl></div><img src="${char(t)}" alt="Original character in the Central Three jersey" width="960" height="1200"></section>
+  <section class="wrap"><h2>Roster</h2><p class="lead">Select a coach or player for their biography and stats.</p><div class="roster" id="roster">${t.players.map((p, i) => card(p, i, nick(p), [['Role', p.role], ['Specialty', p.specialty]])).join('')}</div></section>
   <section class="wrap" style="padding-top:0"><h2>Schedule and results</h2>${t.matches.length ? `<div class="matches">${[...t.matches].sort((a, b) => b.date.localeCompare(a.date)).map(m => `<div class="match"><span>${day(m.date)}</span><b>${esc(m.opponent)}</b><span class="muted">${esc(m.event)}</span><b>${m.result ? esc(m.result + ' ' + m.score) : 'Upcoming'}</b>${m.vod ? `<a href="${esc(m.vod)}" ${out}>Watch VOD</a>` : '<span></span>'}</div>`).join('')}</div>` : `<div class="empty"><p>No matches scheduled yet. When games are played, the results and VODs go here.</p><a class="btn small" href="${esc(S.socials.YouTube)}" ${out}>Our YouTube channel</a></div>`}
   <h3>Other teams</h3><div class="others">${S.teams.filter(o => o !== t).map(o => `<a class="btn small ghost" href="#team-${o.id}">${esc(o.name)}</a>`).join('')}</div></section>`;
-  const grid = $('roster'); let openCard = null, panel = null;
-  const place = () => { if (!openCard) return; const cards = all('.player', grid), top = openCard.offsetTop; cards.filter(c => c.offsetTop === top).pop().after(panel); };
-  grid.onclick = e => { const c = e.target.closest('.player'); if (!c) return; const same = c === openCard; panel?.remove(); openCard?.setAttribute('aria-expanded', 'false'); openCard = panel = null; if (same) return;
-    openCard = c; c.setAttribute('aria-expanded', 'true'); panel = document.createElement('div'); panel.className = 'bio'; panel.innerHTML = bio(t, t.players[c.dataset.i]); place(); panel.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); };
-  let gw = 0; new ResizeObserver(() => { if (openCard && grid.clientWidth !== gw) { panel.remove(); place(); } gw = grid.clientWidth; }).observe(grid);
+  drawer($('roster'), i => bio(t, t.players[i]));
 }
 
 /* timeline */
@@ -69,18 +71,18 @@ $('contact-form').onsubmit = e => { e.preventDefault(); const a = document.creat
 /* jersey */
 let viewer, starting;
 $('kit-team').innerHTML = S.teams.map((t, i) => `<option value="${i}">${esc(t.name)}</option>`).join('');
-$('kit-tag').value = S.owner.replace(S.clanTag, '').trim(); $('kit-num').value = S.ownerNumber;
+$('kit-tag').value = S.jerseyName; $('kit-num').value = S.jerseyNumber;
 const imgs = {};
 const art = (list, color) => list.map(p => p && (p.mark ? p : { ...p, image: imgs[color === 'white' && p.logoDark || p.logo] }));
 const kit = () => { const i = +$('kit-team').value, color = $('c-white').checked ? 'white' : 'black', n = $('kit-tag').value.trim();
-  return { color, teamIndex: i, team: S.teams[i].name, tag: `${S.clanTag} ${n || 'TBD'}`, number: $('kit-num').value.replace(/\D/g, '') || '?', front: art(S.partnersFront, color), back: art(S.partnersBack, color) }; };
+  return { color, team: S.teams[i].name, tag: `${S.clanTag} ${n || 'TBD'}`, number: $('kit-num').value.replace(/\D/g, '') || '?', front: art(S.partnersFront, color), back: art(S.partnersBack, color) }; };
 const repaint = () => { $('stage').classList.toggle('white', $('c-white').checked); viewer?.set(kit()); };
 $('jersey').addEventListener('input', repaint); $('kit-view').onclick = e => e.target.dataset.v && viewer?.view(e.target.dataset.v);
 async function startJersey() {
   if (starting) return; starting = true;
   try {
     await Promise.all([...S.partnersFront, ...S.partnersBack].filter(p => p && !p.mark).flatMap(p => [p.logo, p.logoDark]).filter(Boolean).map(u => new Promise(r => { const i = new Image(); i.onload = () => { imgs[u] = i; r(); }; i.onerror = r; i.src = u; })));
-    const { mountJersey } = await import('./jersey.js'); viewer = await mountJersey($('stage'), kit()); $('stage-wait').remove(); repaint();
+    const { mountJersey } = await import('./jersey.js'); viewer = await mountJersey($('stage'), kit(), v => all('button', $('kit-view')).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v))); $('stage-wait').remove(); repaint();
   } catch (err) { console.error(err); $('stage-wait').textContent = 'The 3D jersey couldn’t load on this device. Try a current version of Chrome, Safari, Edge or Firefox.'; }
 }
 new IntersectionObserver(e => e.some(x => x.isIntersecting) && startJersey(), { rootMargin: '600px' }).observe($('jersey'));
@@ -91,20 +93,24 @@ burger.onclick = () => burger.setAttribute('aria-expanded', nav.classList.toggle
 all('details', nav).forEach(d => d.addEventListener('toggle', () => d.open && all('details', nav).forEach(o => o !== d && (o.open = false))));
 addEventListener('click', e => { if (!e.target.closest('.bar') || e.target.closest('nav a')) shut(); }); addEventListener('keydown', e => e.key === 'Escape' && shut());
 $('skip').onclick = e => { e.preventDefault(); $('main-content').focus(); };
+let shown = '';
 function go(first) {
-  const h = location.hash.slice(1) || 'home', t = S.teams.find(x => 'team-' + x.id === h), part = { teams: 's-teams', partners: 's-partners' }[h];
-  const v = t ? 'team' : ['store', 'about', 'contact'].includes(h) ? h : 'home';
+  const h = location.hash.slice(1) || 'home', t = S.teams.find(x => 'team-' + x.id === h), part = { teams: 's-teams', partners: 's-partners' }[h], partner = h === 'contact-partnership';
+  const v = t ? 'team' : partner ? 'contact' : ['creators', 'store', 'about', 'contact'].includes(h) ? h : 'home', here = shown === v; shown = v;
   if (t) team(t); all('.view').forEach(e => e.hidden = e.id !== 'v-' + v);
+  if (partner) $('f-topic').value = 'Partnership';                          // they can still change it
   $('jersey').hidden = !['home', 'store'].includes(v); if (!$('jersey').hidden) { const s = $('slot-' + v); if ($('jersey').parentNode !== s) s.append($('jersey')); }
-  document.title = (t ? t.name + ' | ' : { store: 'Store | ', about: 'About | ', contact: 'Contact | ' }[v] || '') + 'Central Three eSports';
-  all('nav a[href^="#"]').forEach(a => a.getAttribute('href') === '#' + h ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  if (part) $(part).scrollIntoView({ behavior: 'auto' }); else if (!first) scrollTo({ top: 0, behavior: 'instant' });
+  document.title = (t ? t.name + ' | ' : { creators: 'Content creators | ', store: 'Store | ', about: 'About | ', contact: 'Contact | ' }[v] || '') + 'Central Three eSports';
+  all('nav a[href^="#"]').forEach(a => a.getAttribute('href') === '#' + (partner ? 'contact' : h) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (part) $(part).querySelector('h2').scrollIntoView({ block: 'start', behavior: here && !first && !calm ? 'smooth' : 'instant' }); else if (!first) scrollTo({ top: 0, behavior: 'instant' });
 }
+/* a link to the page you're already on still takes you back to its spot */
+addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && a.id !== 'skip' && a.hash === (location.hash || '#home')) { e.preventDefault(); go(); } });
 addEventListener('hashchange', () => { go(); checkForUpdate(); });
 
 /* updates: visitors keep the version they opened. When they click to another page and a newer
    version is live, that page loads fresh. Never while a contact message is being written. */
-const WATCH = ['./', 'data.js', 'app.js', 'styles.css', 'jersey.js'];
+const WATCH = ['./', 'data.js', 'app.js', 'eye.js', 'styles.css', 'jersey.js'];
 const stamp = async () => (await Promise.all(WATCH.map(async u => { const r = await fetch(u, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) throw 0; return (r.headers.get('etag') || '').replace(/^W\/|"|-(ssl|df|gzip|br).*$/g, ''); }))).join('|');
 let opened = null, checked = Date.now();
 stamp().then(v => opened = v).catch(() => {});
