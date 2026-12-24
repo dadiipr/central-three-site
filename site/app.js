@@ -109,6 +109,8 @@ for (const e of ['scroll', 'resize', 'pageshow', 'touchend']) addEventListener(e
 
 /* pages */
 const nav = $('nav'), burger = $('burger'), shut = () => { nav.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); all('details', nav).forEach(d => d.open = false); };
+/* any link in the top bar closes the menu, even one for the page already open */
+document.querySelector('.bar').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; shut(); if (a.hash && a.hash === location.hash) scrollTo({ top: 0, behavior: 'auto' }); });
 burger.onclick = () => burger.setAttribute('aria-expanded', nav.classList.toggle('open'));
 all('details', nav).forEach(d => d.addEventListener('toggle', () => d.open && all('details', nav).forEach(o => o !== d && (o.open = false))));
 addEventListener('click', e => { if (!e.target.closest('.bar') || e.target.closest('nav a')) shut(); }); addEventListener('keydown', e => e.key === 'Escape' && shut());
