@@ -21,7 +21,7 @@ if (/^https:\/\//.test(S.storeUrl || '')) {
 startEye($('eye'));
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('team-links').innerHTML = S.teams.map(t => `<a href="#team-${t.id}">${esc(t.name)}</a>`).join('');
-$('lineup').innerHTML = S.teams.map(t => `<a class="game" href="#team-${t.id}" draggable="false"><span class="fig">${mark(t)}</span><strong${t.logo ? '' : ' class="sr"'}>${esc(t.name)}</strong><small>${t.players.some(p => p.name) ? 'See the roster' : 'Roster TBD'}</small></a>`).join('');
+$('lineup').innerHTML = S.teams.map(t => `<a class="game" href="#team-${t.id}" draggable="false"><span class="fig">${mark(t)}</span><strong>${esc(t.name)}</strong><small>${t.players.some(p => p.name) ? 'See the roster' : 'Roster TBD'}</small></a>`).join('');
 all('.game').forEach(g => movable(g, calm));
 const slot = p => p ? `<a class="partner on" href="${esc(p.url)}" ${out} aria-label="${esc(p.name)}, opens their website"><img src="${esc(p.logo)}" alt="${esc(p.name)}"></a>` : `<a class="partner" href="#contact-partnership" aria-label="Open partner spot. Contact us about a partnership">?</a>`;
 $('p-front').innerHTML = S.partnersFront.map(slot).join(''); $('p-back').innerHTML = S.partnersBack.map(slot).join('');
