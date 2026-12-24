@@ -59,7 +59,7 @@ window.SITE = {
 
   // TIMELINE. date is 'YYYY-MM'. "when" is optional and replaces the month in the label.
   timeline: [
-    { date: '2026-01', when: 'Early 2026', title: 'Founded in Florida', text: 'A father and son formed the team, based in Tampa, Orlando, and Ocala.' },
-    { date: '2026-12', title: 'We become Central Three', text: 'C3 eSports takes a new name, with the same people and the same three cities.' }
+    { date: '2026-01', when: 'Early 2026', title: 'Founded in Florida', text: 'A father and son formed Central Three, or C3 for short, based in Tampa, Orlando, and Ocala.' },
+    { date: '2026-12', title: 'New website', text: 'Our new home opens at c3esports.gg.' }
   ]
 };
