@@ -60,6 +60,6 @@ window.SITE = {
   // TIMELINE. date is 'YYYY-MM'. "when" is optional and replaces the month in the label.
   timeline: [
     { date: '2026-01', when: 'Early 2026', title: 'Founded in Florida', text: 'A father and son formed Central Three, or C3 for short, based in Tampa, Orlando, and Ocala.' },
-    { date: '2026-12', title: 'New website', text: 'Our new home opens at c3esports.gg.' }
+    { date: '2026-03', title: 'Our website starts', text: 'We go online at c3esports.gg.' }
   ]
 };
