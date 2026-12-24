@@ -34,19 +34,21 @@ function partner(c, p, x, y, w, h) {
   text(c, '?', x, y - .004, h * .66, w);
 }
 function drawSide(cv, side, o) {
-  const c = cv.getContext('2d'), k = COLORS[o.color];
-  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = k.base; c.fillRect(0, 0, W, H);
-  // One huge logo in a quiet tone, so its curves sweep across the jersey. Identical on every team.
-  c.fillStyle = k.tone; c.save(); c.translate(W * SWEEP[0], H * SWEEP[1]); c.rotate(SWEEP[2] * Math.PI / 180); c.scale(SWEEP[3], SWEEP[3]); c.translate(-1000, -513);
-  c.fill(lid, 'evenodd'); c.fill(iris, 'evenodd'); c.restore();
+  const c = cv.getContext('2d'), k = COLORS[o.color], q = cv.width / W;
+  c.setTransform(q, 0, 0, q, 0, 0); c.fillStyle = k.base; c.fillRect(0, 0, W, H);
+  // One huge logo in a quiet tone. The back shows it whole. The front carries on the same lines from the back,
+  // so they meet at the side seams, and shows only the eye outline.
+  c.fillStyle = k.tone; c.save(); if (side === 'front') { c.translate(W, 0); c.scale(-1, 1); }
+  c.translate(W * SWEEP[0], H * SWEEP[1]); c.rotate(SWEEP[2] * Math.PI / 180); c.scale(SWEEP[3], SWEEP[3]); c.translate(-1000, -513);
+  c.fill(lid, 'evenodd'); if (side === 'back') c.fill(iris, 'evenodd'); c.restore();
   c.fillStyle = k.ink;
   if (side === 'front') {
     drawLogo(c, .2, .27, .27);                                  // over the heart
     o.front.forEach((p, i) => partner(c, p, (i % 3 - 1) * .285, i < 3 ? -.66 : -.86, .245, .15));
   } else {
-    text(c, o.tag, 0, .37, .1, .66);
+    if (o.tag) text(c, o.tag, 0, .37, .1, .66);
     ['Central', 'Three', 'eSports'].forEach((w, i) => text(c, w, 0, .2 - i * .15, .155, .74, 900));
-    text(c, o.team, 0, -.29, .058, .6, 600);
+    if (o.team) text(c, o.team, 0, -.29, .058, .6, 600);
     o.back.forEach((p, i) => partner(c, p, (i % 3 - 1) * .235, i < 3 ? -.72 : -.87, .19, .11));
   }
 }
@@ -62,9 +64,9 @@ function drawFlag(cv, k) {                       // black and white flag, outlin
   c.restore();
 }
 function drawNumber(cv, n) {                     // white on black, used as a stencil on the right shoulder
-  const c = cv.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, 512, 512); c.fillStyle = '#fff';
-  c.font = '900 expanded 430px Archivo, "Arial Black", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-  const m = c.measureText(n), k = Math.min(1, 480 / m.width); c.save(); c.translate(256, 256); c.scale(k, 1); c.fillText(n, 0, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); c.restore();
+  const c = cv.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, 512, 512); if (!n) return; c.fillStyle = '#fff';
+  c.font = '900 expanded 400px Archivo, "Arial Black", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  const m = c.measureText(n), k = Math.min(1, 440 / m.width); c.save(); c.translate(256, 256); c.scale(k, 1); c.fillText(n, 0, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); c.restore();
 }
 
 let geoP;
@@ -79,9 +81,9 @@ export function geometry() {
   });
 }
 export class JerseyMesh {
-  constructor(geo, aniso = 8) {
+  constructor(geo, aniso = 8, detail = 1) {
     const tex = cv => { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; return t; };
-    this.cv = ['front', 'back'].map(() => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; });
+    this.cv = ['front', 'back'].map(() => { const c = document.createElement('canvas'); c.width = Math.round(W * detail); c.height = Math.round(H * detail); return c; });
     this.tex = this.cv.map(tex);
     const small = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
     this.fc = small(1008, 540); this.nc = small(512, 512); this.flag = tex(this.fc); this.num = tex(this.nc);
@@ -101,11 +103,12 @@ export class JerseyMesh {
         vec3 cf=texture2D(tF,uv).rgb, cb=texture2D(tB,vec2(1.-uv.x,uv.y)).rgb;
         vec3 col=vO.z>0.?cf:cb;
         if(neck<.034||(arm&&cuff<.03)) col=trim*(.93+.07*step(.5,fract((neck<.034?atan(vO.x,vO.z)*28.:vO.z*70.))));
-        if(!arm&&abs(vO.z)<.007) col=mix(col,trim,.85);
-        float sx=sign(vO.x);
+        // Sleeve prints. Sampled everywhere, then faded in, so no edge shows around them.
+        float up=((hs-.5)*-.555); vec2 fF=vec2(-vO.z/.24,(up+.011)/.1286)+.5, fN=vec2(vO.z/.225,up/.225)+.5;
+        vec3 fl=texture2D(tFlag,clamp(fF,0.,1.)).rgb; float nu=texture2D(tNum,clamp(fN,0.,1.)).r;
         if(arm&&gl_FrontFacing&&dot(vec2(abs(vO.x)-.4,vO.y-.385),vec2(.73,.685))>0.){
-          if(sx>0.){ vec2 f=vec2(-vO.z/.24,((hs-.52)*-.555)/.1286)+.5; vec2 b=abs(f-.5); if(max(b.x,b.y)<.5) col=texture2D(tFlag,f).rgb; }
-          else { vec2 f=vec2(vO.z/.21,((hs-.5)*-.555)/.21)+.5; vec2 b=abs(f-.5); if(max(b.x,b.y)<.5) col=mix(col,ink,texture2D(tNum,f).r); } }
+          vec2 bF=abs(fF-.5), bN=abs(fN-.5);
+          if(vO.x>0.) col=mix(col,fl,step(max(bF.x,bF.y),.5)); else col=mix(col,ink,nu*step(max(bN.x,bN.y),.47)); }
         vec2 w=vO.xy*230.; float fd=1.-smoothstep(.25,.9,fwidth(w.x)+fwidth(w.y));
         col*=1.-.13*fd*smoothstep(.2,.9,sin(w.x*2.)*sin(w.y*2.));
         if(!gl_FrontFacing) col=inner*.42;
@@ -129,16 +132,19 @@ export function studio(renderer, k = 1) {
 export { THREE };
 
 const VIEWS = { front: [0, 0], back: [0, Math.PI], flag: [.12, -1.05], number: [.12, 1.05] };
-export async function mountJersey(host, opts, onView = () => {}) {
-  try { await Promise.all([800, 900, 600].map(w => document.fonts.load(`${w} expanded 40px Archivo`))); } catch {}
-  const geo = await geometry(), cv = document.createElement('canvas');
-  const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-  r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.toneMapping = THREE.ACESFilmicToneMapping;
+const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
+export async function mountJersey(host, opts, onView = () => {}, onLost = () => {}) {
+  const fonts = Promise.all([800, 900, 600].map(w => document.fonts.load(`${w} expanded 40px Archivo`))).catch(() => {});
+  const [geo] = await Promise.all([geometry(), within(fonts, 2500)]), cv = document.createElement('canvas');
+  // Phones get lighter artwork and a lighter canvas, so they don't run out of graphics memory.
+  const phone = matchMedia('(pointer:coarse)').matches || Math.min(screen.width, screen.height) < 820;
+  let r; for (const antialias of [true, false]) { try { r = new THREE.WebGLRenderer({ canvas: cv, antialias, alpha: true }); break; } catch (e) { if (!antialias) throw e; } }
+  r.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.75 : 2)); r.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, .1, 30); cam.position.z = 5.1;
   scene.environment = studio(r); scene.environmentIntensity = .75;
   const key = new THREE.DirectionalLight('#fff', 1.5); key.position.set(-2.5, 3, 4); scene.add(key);
   const rim = new THREE.DirectionalLight('#fff', 2.2); rim.position.set(3, 2, -3); scene.add(rim);
-  const j = new JerseyMesh(geo, r.capabilities.getMaxAnisotropy()), pivot = new THREE.Group();
+  const j = new JerseyMesh(geo, Math.min(phone ? 4 : 16, r.capabilities.getMaxAnisotropy()), phone ? .625 : 1), pivot = new THREE.Group();
   j.mesh.position.y = .2; pivot.add(j.mesh); scene.add(pivot);
   cv.tabIndex = 0; cv.setAttribute('role', 'img');
   cv.setAttribute('aria-label', '3D jersey. Drag, or use the arrow keys, to turn it in any direction.');
@@ -165,7 +171,10 @@ export async function mountJersey(host, opts, onView = () => {}) {
   cv.onkeydown = e => { const d = { ArrowLeft: [-.18, 0], ArrowRight: [.18, 0], ArrowUp: [0, -.18], ArrowDown: [0, .18] }[e.key]; if (d) { e.preventDefault(); idle = false; target = null; turn(...d); wake(); clearTimeout(keyT); keyT = setTimeout(settle, 700); } };
   const fit = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cam.aspect = w / h; cam.position.z = Math.max(4.75, 4.3 / cam.aspect); cam.updateProjectionMatrix(); wake(); };
   const ro = new ResizeObserver(fit), io = new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) wake(); }); ro.observe(host); io.observe(host);
-  const set = o => { j.paint(o); wake(); };
-  set(opts); go('front', true); fit();
+  let last = opts;
+  const set = o => { last = o; j.paint(o); wake(); };
+  set(opts); go('front', true); fit(); r.render(scene, cam);
+  fonts.then(() => { if (!dead) set(last); });                             // a slow font fills in when it arrives
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!dead) onLost(); });
   return { set, view: v => { idle = false; clearTimeout(keyT); go(v); }, dispose() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); j.dispose(); scene.environment.dispose(); r.dispose(); r.forceContextLoss(); cv.remove(); } };
 }

@@ -6,13 +6,13 @@
 
 // PLAYERS. Copy this shape when a spot is filled. The III clan tag is added for you.
 //   { name: 'dadii', role: 'Player', specialty: 'Jungle', number: 3, photo: 'assets/players/dadii.webp',
-//     bio: 'A few sentences.', rank: 'Diamond II', stats: { 'KDA': '3.4' }, tracker: 'https://...',
-//     socials: { Instagram: 'https://www.instagram.com/...', X: '', YouTube: '', Twitch: '' } }
+//     bio: 'A few sentences.', rank: 'Diamond II', stats: { 'K/D ratio': '1.24', 'W/L ratio': '1.60' }, tracker: 'https://...',
+//     socials: { Instagram: 'https://www.instagram.com/...', Twitch: '', X: '', YouTube: '' } }
 // The first spot on every team is the coach, the rest are players.
 const open = n => Array.from({ length: n }, (_, i) => ({ name: '', role: i ? 'Player' : 'Coach', specialty: '' }));
 
 // CREATORS. Same idea, with a category instead of stats: the game they play most, or 'IRL'. Type the name exactly as it should show.
-//   { name: 'Name', category: 'Valorant', photo: 'assets/creators/name.webp', bio: 'A few sentences.', socials: { Instagram: '', X: '', YouTube: '', Twitch: '' } }
+//   { name: 'Name', category: 'Valorant', photo: 'assets/creators/name.webp', bio: 'A few sentences.', socials: { Instagram: '', Twitch: '', X: '', YouTube: '' } }
 const openCreators = n => Array.from({ length: n }, () => ({ name: '', category: '' }));
 
 // MATCHES. Win/loss record is worked out from "result".
@@ -24,7 +24,7 @@ window.SITE = {
   clanTag: 'III',
   owners: [{ name: 'David David' }, { name: 'David A. David II', tag: 'III dadii' }],
   jerseyName: 'dadii',                  // shown on the showcase jersey, after the clan tag
-  jerseyNumber: 3,                      // shown on the showcase jersey
+  jerseyNumber: 12,                     // shown on the showcase jersey
   // STORE. Paste your Shopify store address here when it opens, e.g. 'https://shop.c3esports.gg'.
   // While it is '', the Store tab says the store isn't open yet. Never put keys or passwords in this file.
   storeUrl: '',
@@ -35,16 +35,15 @@ window.SITE = {
     YouTube: 'https://www.youtube.com/@c3esportsgg'
   },
 
-  // "stats" are the headings shown on every player in that game.
   teams: [
-    { id: 'brawl-stars',       name: 'Brawl Stars',       stats: ['Trophies', 'W/L ratio', 'Star Player'],     players: open(4), matches: [] },
-    { id: 'counter-strike-2',  name: 'Counter-Strike 2',  stats: ['K/D', 'ADR', 'Headshot %'],                players: open(6), matches: [] },
-    { id: 'deadlock',          name: 'Deadlock',          stats: ['KDA', 'Souls per min', 'W/L ratio'],        players: open(7), matches: [] },
-    { id: 'league-of-legends', name: 'League of Legends', stats: ['KDA', 'CS per min', 'W/L ratio'],           players: open(6), matches: [] },
-    { id: 'marvel-rivals',     name: 'Marvel Rivals',     stats: ['KDA', 'W/L ratio', 'MVPs'],                 players: open(7), matches: [] },
-    { id: 'overwatch',         name: 'Overwatch',         stats: ['K/D', 'W/L ratio', 'Damage per 10'],        players: open(6), matches: [] },
-    { id: 'rainbow-6-siege',   name: 'Rainbow 6 Siege',   stats: ['K/D', 'W/L ratio', 'Headshot %'],           players: open(6), matches: [] },
-    { id: 'valorant',          name: 'Valorant',          stats: ['K/D', 'ACS', 'Headshot %'],                players: open(6), matches: [] }
+    { id: 'brawl-stars',       name: 'Brawl Stars', players: open(4), matches: [] },
+    { id: 'counter-strike-2',  name: 'Counter-Strike 2', players: open(6), matches: [] },
+    { id: 'deadlock',          name: 'Deadlock', players: open(7), matches: [] },
+    { id: 'league-of-legends', name: 'League of Legends', players: open(6), matches: [] },
+    { id: 'marvel-rivals',     name: 'Marvel Rivals', players: open(7), matches: [] },
+    { id: 'overwatch',         name: 'Overwatch', players: open(6), matches: [] },
+    { id: 'rainbow-6-siege',   name: 'Rainbow 6 Siege', players: open(6), matches: [] },
+    { id: 'valorant',          name: 'Valorant', players: open(6), matches: [] }
   ],
 
   creators: openCreators(25),
@@ -59,7 +58,7 @@ window.SITE = {
 
   // TIMELINE. date is 'YYYY-MM'. "when" is optional and replaces the month in the label.
   timeline: [
-    { date: '2026-01', when: 'Early 2026', title: 'Founded in Florida', text: 'A father and son formed the team based in Tampa, Orlando, Ocala.' },
-    { date: '2026-12', title: 'We become Central Three', text: 'C3 eSports takes a new name. Same people, same three cities.' }
+    { date: '2026-01', when: 'Early 2026', title: 'Founded in Florida', text: 'A father and son formed the team, based in Tampa, Orlando, and Ocala.' },
+    { date: '2026-12', title: 'We become Central Three', text: 'C3 eSports takes a new name, with the same people and the same three cities.' }
   ]
 };

@@ -105,7 +105,7 @@ input,select,textarea{width:100%;min-height:50px;font:inherit;color:#fff;backgro
 footer{border-top:1px solid #222;padding:48px clamp(16px,4vw,48px);display:grid;gap:22px}
 .row{display:flex;flex-wrap:wrap;gap:4px 26px}.row a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;transition:transform .2s var(--pop)}.row a:hover{transform:translateY(-2px) scale(1.06)}footer .muted{margin:0}
 
-@media(max-width:1000px){
+@media(max-width:1120px){
   .burger{display:block;font:inherit;font-weight:700;background:none;color:#fff;border:1.5px solid #6b6b70;border-radius:4px;min-height:44px;padding:0 16px}
   nav{display:none;position:absolute;top:100%;left:0;right:0;background:#000;border-bottom:1px solid #333;padding:10px 16px 24px;flex-direction:column;align-items:stretch;max-height:calc(100svh - 66px);overflow:auto}nav.open{display:flex}
   .drop{position:static}nav .btn{justify-content:center;margin-top:10px}
