@@ -1,2 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://c3esports.gg/</loc></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://c3esports.gg/</loc></url>
+  <url><loc>https://c3esports.gg/brawl-stars</loc></url>
+  <url><loc>https://c3esports.gg/counter-strike-2</loc></url>
+  <url><loc>https://c3esports.gg/deadlock</loc></url>
+  <url><loc>https://c3esports.gg/league-of-legends</loc></url>
+  <url><loc>https://c3esports.gg/marvel-rivals</loc></url>
+  <url><loc>https://c3esports.gg/overwatch</loc></url>
+  <url><loc>https://c3esports.gg/rainbow-6-siege</loc></url>
+  <url><loc>https://c3esports.gg/valorant</loc></url>
+  <url><loc>https://c3esports.gg/creators</loc></url>
+  <url><loc>https://c3esports.gg/store</loc></url>
+  <url><loc>https://c3esports.gg/about</loc></url>
+  <url><loc>https://c3esports.gg/contact</loc></url>
+</urlset>

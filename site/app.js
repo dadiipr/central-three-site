@@ -1,9 +1,13 @@
 import { startEye } from './eye.js';
 import { mark, movable } from './pop.js';
 import { startFlag } from './flag.js';
+import { router } from './pages.js';
 const S = window.SITE, $ = i => document.getElementById(i), all = (q, r = document) => [...r.querySelectorAll(q)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const out = 'target="_blank" rel="noopener"', MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/* Every page has a real address, such as /valorant. The private preview can't have those, so there it goes by # instead. */
+const REAL = /(^|\.)c3esports\.gg$|\.netlify\.app$|^localhost$|^127\./.test(location.hostname), { page, link, key } = router(S);
 
 /* shared links */
 all('[data-discord]').forEach(a => a.href = S.discord);
@@ -21,10 +25,10 @@ if (/^https:\/\//.test(S.storeUrl || '')) {
 /* home */
 startEye($('eye')); startFlag($('flag'));
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-$('team-links').innerHTML = S.teams.map(t => `<a href="#team-${t.id}">${esc(t.name)}</a>`).join('');
-$('lineup').innerHTML = S.teams.map(t => `<a class="game" href="#team-${t.id}" draggable="false"><span class="fig">${mark(t)}</span><strong>${esc(t.name)}</strong><small>${t.est && t.players.every(p => p.name) ? `EST. ${esc(t.est)}` : 'Roster TBD'}</small></a>`).join('');
+$('team-links').innerHTML = S.teams.map(t => `<a href="${link('team-' + t.id)}">${esc(t.name)}</a>`).join('');
+$('lineup').innerHTML = S.teams.map(t => `<a class="game" href="${link('team-' + t.id)}" draggable="false"><span class="fig">${mark(t)}</span><strong>${esc(t.name)}</strong><small>${t.est && t.players.every(p => p.name) ? `EST. ${esc(t.est)}` : 'Roster TBD'}</small></a>`).join('');
 all('.game').forEach(g => movable(g, calm));
-const slot = p => p ? `<a class="partner on" href="${esc(p.url)}" ${out} aria-label="${esc(p.name)}, opens their website"><img src="${esc(p.logo)}" alt="${esc(p.name)}"></a>` : `<a class="partner" href="#contact-partnership" aria-label="Open partner spot. Contact us about a partnership">?</a>`;
+const slot = p => p ? `<a class="partner on" href="${esc(p.url)}" ${out} aria-label="${esc(p.name)}, opens their website"><img src="${esc(p.logo)}" alt="${esc(p.name)}"></a>` : `<a class="partner" href="${link('contact-partnership')}" aria-label="Open partner spot. Contact us about a partnership">?</a>`;
 $('p-front').innerHTML = S.partnersFront.map(slot).join(''); $('p-back').innerHTML = S.partnersBack.map(slot).join('');
 
 /* team pages */
@@ -55,7 +59,7 @@ function team(t) {
   $('v-team').innerHTML = `<section class="team-top"><div><h1>${esc(t.name)}</h1><dl class="record"><div><dt>Wins and Losses</dt><dd>${w}–${l}</dd></div><div><dt>W/L ratio</dt><dd>${w + l ? (w / (l || 1)).toFixed(2) : 'TBD'}</dd></div><div><dt>Next match</dt><dd>${next ? day(next.date).split(',')[0] : 'TBD'}</dd></div></dl></div>${t.logo ? `<div class="fig" id="team-mark">${mark(t)}</div>` : ''}</section>
   <section class="wrap"><h2>Roster</h2><p class="lead">Select a coach or player for their biography and stats.</p><div class="roster" id="roster">${t.players.map((p, i) => card(p, i, nick(p), [['Role', p.role], ['Specialty', p.specialty]])).join('')}</div></section>
   <section class="wrap" style="padding-top:0"><h2>Schedule and results</h2>${t.matches.length ? `<div class="matches">${[...t.matches].sort((a, b) => b.date.localeCompare(a.date)).map(m => `<div class="match"><span>${day(m.date)}</span><b>${esc(m.opponent)}</b><span class="muted">${esc(m.event)}</span><b>${m.result ? esc(m.result + ' ' + m.score) : 'Upcoming'}</b>${m.vod ? `<a href="${esc(m.vod)}" ${out}>Watch VOD</a>` : '<span></span>'}</div>`).join('')}</div>` : `<div class="empty"><p>No matches scheduled yet. When games are played, the results and VODs go here.</p><a class="btn small" href="${esc(S.socials.YouTube)}" ${out}>Our YouTube channel</a></div>`}
-  <h3>Other teams</h3><div class="others">${S.teams.filter(o => o !== t).map(o => `<a class="btn small ghost" href="#team-${o.id}">${esc(o.name)}</a>`).join('')}</div></section>`;
+  <h3>Other teams</h3><div class="others">${S.teams.filter(o => o !== t).map(o => `<a class="btn small ghost" href="${link('team-' + o.id)}">${esc(o.name)}</a>`).join('')}</div></section>`;
   if (t.logo) movable($('team-mark'), calm);
   drawer($('roster'), i => bio(t, t.players[i]));
 }
@@ -114,30 +118,33 @@ for (const e of ['scroll', 'resize', 'pageshow', 'touchend']) addEventListener(e
 /* pages */
 const nav = $('nav'), burger = $('burger'), shut = () => { nav.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); all('details', nav).forEach(d => d.open = false); };
 /* any link in the top bar closes the menu, even one for the page already open */
-document.querySelector('.bar').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; shut(); if (a.hash && a.hash === location.hash) scrollTo({ top: 0, behavior: 'auto' }); });
+document.querySelector('.bar').addEventListener('click', e => { if (e.target.closest('a')) shut(); });
 burger.onclick = () => burger.setAttribute('aria-expanded', nav.classList.toggle('open'));
 all('details', nav).forEach(d => d.addEventListener('toggle', () => d.open && all('details', nav).forEach(o => o !== d && (o.open = false))));
 addEventListener('click', e => { if (!e.target.closest('.bar') || e.target.closest('nav a')) shut(); }); addEventListener('keydown', e => e.key === 'Escape' && shut());
 $('skip').onclick = e => { e.preventDefault(); $('main-content').focus(); };
-let shown = '';
+let shown = '', at = '';
 function go(first) {
-  const h = location.hash.slice(1) || 'home', t = S.teams.find(x => 'team-' + x.id === h), part = { teams: 's-teams', partners: 's-partners' }[h], topic = { 'contact-partnership': 'Partnership', 'contact-creator': 'Content creator' }[h];
+  const h = at = key(location), t = S.teams.find(x => 'team-' + x.id === h), part = { teams: 's-teams', partners: 's-partners' }[h], topic = { 'contact-partnership': 'Partnership', 'contact-creator': 'Content creator' }[h];
   const v = t ? 'team' : topic ? 'contact' : ['creators', 'store', 'about', 'contact'].includes(h) ? h : 'home', here = shown === v; shown = v;
   if (t) team(t); all('.view').forEach(e => e.hidden = e.id !== 'v-' + v);
   if (topic) { $('f-topic').value = topic; otherTopic(); }                          // they can still change it
   $('jersey').hidden = !['home', 'store'].includes(v); if (!$('jersey').hidden) { const s = $('slot-' + v); if ($('jersey').parentNode !== s) s.append($('jersey')); }
   requestAnimationFrame(near);
-  document.title = (t ? t.name + ' | ' : { creators: 'Content creators | ', store: 'Store | ', about: 'About | ', contact: 'Contact | ' }[v] || '') + 'Central Three eSports';
-  all('nav a[href^="#"]').forEach(a => a.getAttribute('href') === '#' + (topic ? 'contact' : h === 'teams' ? 'home' : h) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (REAL && location.pathname + location.hash !== link(h)) history.replaceState(null, '', link(h).replace(/(?=#|$)/, location.search));      // tidy up old addresses
+  document.title = page(h).title; document.querySelector('link[rel=canonical]').href = 'https://c3esports.gg/' + page(h).path; document.querySelector('meta[name=description]').content = page(h).text;
+  all('nav a[href^="/"]').forEach(a => a.getAttribute('href') === link(topic ? 'contact' : h === 'teams' ? 'home' : h) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (part) $(part).querySelector('h2').scrollIntoView({ block: 'start', behavior: here && !first && !calm ? 'smooth' : 'instant' }); else if (!first) scrollTo({ top: 0, behavior: 'instant' });
 }
-/* a link to the page you're already on still takes you back to its spot */
-addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && a.id !== 'skip' && a.hash === (location.hash || '#home')) { e.preventDefault(); go(); } });
-addEventListener('hashchange', () => { go(); checkForUpdate(); });
+/* Links between our own pages switch in place, with nothing to reload. A link to the page you're already on takes you back to its spot. */
+addEventListener('click', e => { const a = e.target.closest('a[href^="/"]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault(); const to = key(new URL(a.getAttribute('href'), 'https://c3esports.gg')); if (to === at) return go();
+  if (REAL) { history.pushState(null, '', link(to)); go(); checkForUpdate(); } else location.hash = to; });
+addEventListener(REAL ? 'popstate' : 'hashchange', () => { go(); checkForUpdate(); });
 
 /* updates: visitors keep the version they opened. When they click to another page and a newer
    version is live, that page loads fresh. Never while a contact message is being written. */
-const WATCH = ['./', 'data.js', 'app.js', 'eye.js', 'styles.css', 'jersey.js', 'pop.js', 'blood.js', 'street.js', 'theme.js', 'flag.js', 'sore.js'];
+const WATCH = ['./', 'data.js', 'app.js', 'pages.js', 'eye.js', 'styles.css', 'jersey.js', 'pop.js', 'blood.js', 'street.js', 'theme.js', 'flag.js', 'sore.js'];
 const stamp = async () => (await Promise.all(WATCH.map(async u => { const r = await fetch(u, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) throw 0; return (r.headers.get('etag') || '').replace(/^W\/|"|-(ssl|df|gzip|br).*$/g, ''); }))).join('|');
 let opened = null, checked = Date.now();
 stamp().then(v => opened = v).catch(() => {});
