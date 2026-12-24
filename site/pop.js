@@ -11,6 +11,7 @@ export function mark(t) {
   return `<span class="pop word" style="--fs:${size}cqw" aria-hidden="true">${Array.from({ length: LAYERS }, (_, i) => `<span style="--z:${i - LAYERS / 2}"${i === LAYERS - 1 ? ' class="face"' : ''}>${text}</span>`).join('')}</span>`;
 }
 
+const boxes = new WeakMap();
 export function movable(box, calm) {
   const el = box.querySelector('.pop'); if (!el) return;
   const REST = { rx: 7, ry: -17, x: 0, y: 0, s: 1 }, keys = Object.keys(REST);
@@ -27,20 +28,29 @@ export function movable(box, calm) {
   };
   const to = g => { Object.assign(goal, g); if (calm) { Object.assign(now, goal); draw(); } else if (!raf) { last = 0; raf = requestAnimationFrame(step); } };
   const rest = () => { down = null; box.classList.remove('up', 'held'); to(REST); };
-  const lean = e => { const r = box.getBoundingClientRect(); return { rx: -((e.clientY - r.top) / r.height - .5) * 34, ry: ((e.clientX - r.left) / r.width - .5) * 46 }; };
+  const lean = e => { const r = box.getBoundingClientRect(); return { rx: clamp(-((e.clientY - r.top) / r.height - .5) * 34, 24), ry: clamp(((e.clientX - r.left) / r.width - .5) * 46, 30) }; };
 
-  /* Fingers: a logo leans the moment it's touched. Sideways drags move it at once; press for a moment and it moves any way.
-     A quick swipe up or down still scrolls the page, and only a clean tap opens the team. */
-  let hold = 0, grabbed = false;
-  const letGo = () => { clearTimeout(hold); grabbed = false; };
-  box.addEventListener('pointerdown', e => {
-    if (e.button || down) return; dragged = grabbed = false; down = { x: e.clientX, y: e.clientY, id: e.pointerId };
-    if (e.pointerType === 'mouse') return;
-    box.classList.add('up'); to({ ...lean(e), x: 0, y: 0, s: 1.1 });
-    clearTimeout(hold); hold = setTimeout(() => { if (down) { grabbed = true; to({ s: 1.2 }); } }, 180);
-  });
-  box.addEventListener('touchmove', e => { if ((grabbed || dragged) && e.cancelable) e.preventDefault(); }, { passive: false });
-  box.addEventListener('contextmenu', e => { if (down && (grabbed || dragged)) e.preventDefault(); });
+  box.addEventListener('pointerdown', e => { if (e.button || e.pointerType !== 'mouse') return; dragged = false; down = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
+
+  /* A finger works like a cursor: the logo under it leans toward it, and sliding onto the next logo moves that one.
+     Sideways slides, or a short press first, keep the page still. A quick swipe up or down scrolls as usual. Only a clean tap opens the team. */
+  boxes.set(box, { over: t => { box.classList.add('up'); to({ ...lean(t), x: 0, y: 0, s: 1.14 }); }, rest });
+  let at = null, on = null, lock = false, moved = false, hold = 0;
+  const point = t => { const b = boxes.get(document.elementFromPoint(t.clientX, t.clientY)?.closest('.game,#team-mark')); if (b !== on) on?.rest(); on = b; on?.over(t); };
+  box.addEventListener('touchstart', e => {
+    const t = e.touches[0]; clearTimeout(hold); if (e.touches.length > 1) { lock = false; return; }
+    at = { x: t.clientX, y: t.clientY, time: e.timeStamp }; lock = moved = dragged = false; point(t);
+    hold = setTimeout(() => { if (!moved) lock = true; }, 180);
+  }, { passive: true });
+  box.addEventListener('touchmove', e => {
+    const t = e.touches[0], dx = Math.abs(t.clientX - at.x), dy = Math.abs(t.clientY - at.y);
+    if (!moved && Math.hypot(dx, dy) > 7) { moved = true; clearTimeout(hold); if (dx > dy && e.touches.length === 1) lock = true; }
+    if (lock && e.cancelable) e.preventDefault(); point(t);
+  }, { passive: false });
+  const lift = e => { clearTimeout(hold); on?.rest(); on = null; dragged = moved || e.timeStamp - at.time > 450; if (dragged) setTimeout(() => dragged = false, 400); };
+  box.addEventListener('touchend', lift); box.addEventListener('touchcancel', lift);
+  box.addEventListener('contextmenu', e => { if (on) e.preventDefault(); });
+
   box.addEventListener('pointermove', e => {
     if (down && e.pointerId === down.id) {
       const dx = e.clientX - down.x, dy = e.clientY - down.y;
@@ -48,9 +58,9 @@ export function movable(box, calm) {
       if (dragged) { const m = box.clientWidth * .34; box.classList.add('up'); to({ x: clamp(dx, m), y: clamp(dy, m), rx: clamp(-dy * .3, 38), ry: clamp(dx * .4, 52), s: 1.14 }); }
     } else if (e.pointerType === 'mouse') { box.classList.add('up'); to({ ...lean(e), x: 0, y: 0, s: 1.14 }); }
   });
-  box.addEventListener('pointerup', e => { if (down && e.pointerId !== down.id) return; if (grabbed) dragged = true; letGo(); down = null; box.classList.remove('held'); if (e.pointerType !== 'mouse' || dragged) rest(); });
-  box.addEventListener('pointercancel', () => { letGo(); rest(); });
-  box.addEventListener('pointerleave', () => { if (!down) rest(); });
+  box.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') return; down = null; box.classList.remove('held'); if (dragged) rest(); });
+  box.addEventListener('pointercancel', e => { if (e.pointerType === 'mouse') rest(); });
+  box.addEventListener('pointerleave', e => { if (!down && e.pointerType === 'mouse') rest(); });
   box.addEventListener('dragstart', e => e.preventDefault());
   box.addEventListener('click', e => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
   box.addEventListener('focus', () => { if (box.matches(':focus-visible')) { box.classList.add('up'); to({ rx: 0, ry: 0, s: 1.14 }); } });
