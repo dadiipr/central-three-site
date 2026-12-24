@@ -36,15 +36,16 @@ window.SITE = {
   },
 
   // To show a game's official logo, save the file in assets/games/ and add it to that team:  logo: 'assets/games/valorant.png',
+  // FULL ROSTER. When every spot on a team is filled, add the year:  est: 2027,  and "Roster TBD" becomes "EST. 2027". It stays TBD while any spot is open.
   teams: [
-    { id: 'brawl-stars',       name: 'Brawl Stars', players: open(4), matches: [] },
-    { id: 'counter-strike-2',  name: 'Counter-Strike 2', players: open(6), matches: [] },
-    { id: 'deadlock',          name: 'Deadlock', players: open(7), matches: [] },
-    { id: 'league-of-legends', name: 'League of Legends', players: open(6), matches: [] },
-    { id: 'marvel-rivals',     name: 'Marvel Rivals', players: open(7), matches: [] },
-    { id: 'overwatch',         name: 'Overwatch', players: open(6), matches: [] },
-    { id: 'rainbow-6-siege',   name: 'Rainbow 6 Siege', players: open(6), matches: [] },
-    { id: 'valorant',          name: 'Valorant', players: open(6), matches: [] }
+    { id: 'brawl-stars',       name: 'Brawl Stars', logo: 'assets/games/brawl-stars.png', logoSize: 0.93, players: open(4), matches: [] },
+    { id: 'counter-strike-2',  name: 'Counter-Strike 2', logo: 'assets/games/counter-strike-2.png', logoSize: 1.12, players: open(6), matches: [] },
+    { id: 'deadlock',          name: 'Deadlock', logo: 'assets/games/deadlock.png', logoSize: 0.85, players: open(7), matches: [] },
+    { id: 'league-of-legends', name: 'League of Legends', logo: 'assets/games/league-of-legends.png', logoSize: 0.95, players: open(6), matches: [] },
+    { id: 'marvel-rivals',     name: 'Marvel Rivals', logo: 'assets/games/marvel-rivals.png', logoSize: 1.15, players: open(7), matches: [] },
+    { id: 'overwatch',         name: 'Overwatch', logo: 'assets/games/overwatch.png', logoSize: 0.84, players: open(6), matches: [] },
+    { id: 'rainbow-6-siege',   name: 'Rainbow 6 Siege', logo: 'assets/games/rainbow-6-siege.png', logoSize: 0.92, players: open(6), matches: [] },
+    { id: 'valorant',          name: 'Valorant', logo: 'assets/games/valorant.png', logoSize: 0.88, players: open(6), matches: [] }
   ],
 
   creators: openCreators(25),
@@ -59,7 +60,7 @@ window.SITE = {
 
   // TIMELINE. date is 'YYYY-MM'. "when" is optional and replaces the month in the label.
   timeline: [
-    { date: '2026-01', when: 'Early 2026', title: 'Founded in Florida', text: 'A father and son formed Central Three, or C3 for short, based in Tampa, Orlando, and Ocala.' },
+    { date: '2026-01', when: 'Early 2026', title: 'Founded in Florida', text: 'A father and son formed Central Three, based in Tampa, Orlando, and Ocala.' },
     { date: '2026-03', title: 'Our website starts', text: 'We go online at c3esports.gg.' }
   ]
 };

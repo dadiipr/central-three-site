@@ -172,7 +172,7 @@ export async function mountJersey(host, opts, onView = () => {}, onLost = () => 
   cv.onpointerup = cv.onpointercancel = cv.onlostpointercapture = e => { if (!drag || e.pointerId !== drag[2]) return; drag = null; cv.classList.remove('held'); settle(); };
   cv.onkeydown = e => { const d = { ArrowLeft: [-.18, 0], ArrowRight: [.18, 0], ArrowUp: [0, -.18], ArrowDown: [0, .18] }[e.key]; if (d) { e.preventDefault(); idle = false; target = null; turn(...d); wake(); clearTimeout(keyT); keyT = setTimeout(settle, 700); } };
   const fit = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cam.aspect = w / h; cam.position.z = Math.max(4.75, 4.3 / cam.aspect); cam.updateProjectionMatrix(); wake(); };
-  const ro = new ResizeObserver(fit), io = new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) wake(); }); ro.observe(host); io.observe(host);
+  const ro = new ResizeObserver(fit), io = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (seen) wake(); }); ro.observe(host); io.observe(host);
   let last = opts;
   const set = o => { last = o; j.paint(o); wake(); };
   set(opts); go('front', true); fit(); r.render(scene, cam);

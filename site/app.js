@@ -1,5 +1,6 @@
 import { startEye } from './eye.js';
 import { mark, movable } from './pop.js';
+import { startFlag } from './flag.js';
 const S = window.SITE, $ = i => document.getElementById(i), all = (q, r = document) => [...r.querySelectorAll(q)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const out = 'target="_blank" rel="noopener"', MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -18,16 +19,16 @@ if (/^https:\/\//.test(S.storeUrl || '')) {
 }
 
 /* home */
-startEye($('eye'));
+startEye($('eye')); startFlag($('flag'));
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('team-links').innerHTML = S.teams.map(t => `<a href="#team-${t.id}">${esc(t.name)}</a>`).join('');
-$('lineup').innerHTML = S.teams.map(t => `<a class="game" href="#team-${t.id}" draggable="false"><span class="fig">${mark(t)}</span><strong>${esc(t.name)}</strong><small>${t.players.some(p => p.name) ? 'See the roster' : 'Roster TBD'}</small></a>`).join('');
+$('lineup').innerHTML = S.teams.map(t => `<a class="game" href="#team-${t.id}" draggable="false"><span class="fig">${mark(t)}</span><strong>${esc(t.name)}</strong><small>${t.est && t.players.every(p => p.name) ? `EST. ${esc(t.est)}` : 'Roster TBD'}</small></a>`).join('');
 all('.game').forEach(g => movable(g, calm));
 const slot = p => p ? `<a class="partner on" href="${esc(p.url)}" ${out} aria-label="${esc(p.name)}, opens their website"><img src="${esc(p.logo)}" alt="${esc(p.name)}"></a>` : `<a class="partner" href="#contact-partnership" aria-label="Open partner spot. Contact us about a partnership">?</a>`;
 $('p-front').innerHTML = S.partnersFront.map(slot).join(''); $('p-back').innerHTML = S.partnersBack.map(slot).join('');
 
 /* team pages */
-const ghost = `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="76" r="40" fill="#5b5b60"/><path d="M18 200c4-52 36-76 82-76s78 24 82 76z" fill="#5b5b60"/><text x="100" y="95" text-anchor="middle" font-size="54" font-weight="800" fill="#d5d5d8" font-family="Archivo,Arial" style="font-stretch:125%">?</text></svg>`;
+const ghost = `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="76" r="40" style="fill:var(--ghost)"/><path d="M18 200c4-52 36-76 82-76s78 24 82 76z" style="fill:var(--ghost)"/><text x="100" y="95" text-anchor="middle" font-size="54" font-weight="800"  font-family="Archivo,Arial" style="font-stretch:125%;fill:var(--ghost-ink)">?</text></svg>`;
 const STATS = ['K/D ratio', 'W/L ratio'];                                // shown after Rank, for every game
 const nick = p => p.name ? `${S.clanTag} ${p.name}` : 'TBD';
 const ORDER = ['Instagram', 'Twitch', 'X', 'YouTube'];
@@ -87,7 +88,10 @@ const art = (list, color) => list.map(p => p && (p.mark ? p : { ...p, image: img
 const kit = () => { const team = S.teams[$('kit-team').value]?.name || '', color = $('c-white').checked ? 'white' : 'black', n = $('kit-tag').value.trim();
   return { color, team, tag: n ? `${S.clanTag} ${n}` : '', number: $('kit-num').value.replace(/\D/g, ''), front: art(S.partnersFront, color), back: art(S.partnersBack, color) }; };
 const repaint = () => { $('stage').classList.toggle('white', $('c-white').checked); viewer?.set(kit()); };
-$('jersey').addEventListener('input', repaint); $('kit-view').onclick = e => e.target.dataset.v && viewer?.view(e.target.dataset.v);
+$('jersey').addEventListener('input', repaint);
+/* light and dark mode: the jersey starts in the color that matches */
+const themed = () => { all('.theme button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.mode === 'light') === THEME.light)); $(THEME.light ? 'c-white' : 'c-black').checked = true; };
+all('.theme button').forEach(b => b.onclick = () => THEME.set(b.dataset.mode)); addEventListener('themechange', () => { themed(); repaint(); }); themed(); $('stage').classList.toggle('white', THEME.light); $('kit-view').onclick = e => e.target.dataset.v && viewer?.view(e.target.dataset.v);
 const wait = $('stage-wait'), pause = ms => new Promise(r => setTimeout(r, ms));
 async function build() {
   await Promise.all([...S.partnersFront, ...S.partnersBack].filter(p => p && !p.mark).flatMap(p => [p.logo, p.logoDark]).filter(u => u && !imgs[u]).map(u => new Promise(r => { const i = new Image(); i.onload = () => { imgs[u] = i; r(); }; i.onerror = r; i.src = u; })));
@@ -133,7 +137,7 @@ addEventListener('hashchange', () => { go(); checkForUpdate(); });
 
 /* updates: visitors keep the version they opened. When they click to another page and a newer
    version is live, that page loads fresh. Never while a contact message is being written. */
-const WATCH = ['./', 'data.js', 'app.js', 'eye.js', 'styles.css', 'jersey.js', 'pop.js'];
+const WATCH = ['./', 'data.js', 'app.js', 'eye.js', 'styles.css', 'jersey.js', 'pop.js', 'blood.js', 'street.js', 'theme.js', 'flag.js'];
 const stamp = async () => (await Promise.all(WATCH.map(async u => { const r = await fetch(u, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) throw 0; return (r.headers.get('etag') || '').replace(/^W\/|"|-(ssl|df|gzip|br).*$/g, ''); }))).join('|');
 let opened = null, checked = Date.now();
 stamp().then(v => opened = v).catch(() => {});

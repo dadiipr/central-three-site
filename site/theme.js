@@ -1,0 +1,6 @@
+// Dark mode is the default. A visitor's choice is remembered on their own device. This runs before the page draws, so it never flashes the wrong colors.
+(() => {
+  const root = document.documentElement; let mode = 'dark'; try { if (localStorage.getItem('c3-theme') === 'light') mode = 'light'; } catch { /* storage is off: use the default */ }
+  window.THEME = { get light() { return root.classList.contains('light'); }, set(m) { root.classList.toggle('light', m === 'light'); try { localStorage.setItem('c3-theme', m); } catch { /* fine */ } dispatchEvent(new CustomEvent('themechange', { detail: m })); } };
+  root.classList.toggle('light', mode === 'light');
+})();
