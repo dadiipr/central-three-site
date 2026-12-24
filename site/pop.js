@@ -4,7 +4,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 
 /* A team with a logo file shows that file, untouched. Without one, the game's name stands up in our own lettering. */
 export function mark(t) {
-  if (t.logo) return `<span class="pop"><img src="${esc(t.logo)}" alt="" draggable="false"></span>`;
+  if (t.logo) return `<span class="pop"><img src="${esc(t.logo)}" style="--k:${+t.logoSize || 1}" alt="" draggable="false"></span>`;
   const lines = [];
   for (const w of t.name.replace('-', '- ').split(' ')) lines.length && w.length < 3 ? lines[lines.length - 1] += ' ' + w : lines.push(w);
   const size = Math.min(17, 84 / (Math.max(...lines.map(l => l.length)) * .76)).toFixed(2), text = lines.map(esc).join('<br>');
