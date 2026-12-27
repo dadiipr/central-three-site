@@ -57,7 +57,7 @@ export function street(home) {
       const g = b.createRadialGradient(0, 0, 1, 0, 0, 40); g.addColorStop(0, '#000'); g.addColorStop(.45, 'rgba(10,0,2,.92)'); g.addColorStop(1, 'rgba(30,1,6,0)'); b.fillStyle = g; b.fillRect(-42, -42, 84, 84); });
   }
   let fresh = true; new ResizeObserver(() => fresh = true).observe(el);
-  const size = () => { if (!fresh) return; const w = el.clientWidth; if (!w) return; fresh = false; if (w === W) return; W = w; small = W < 700; const k = Math.min(devicePixelRatio, small ? 2.5 : 2); cv.width = Math.round(w * k); cv.height = Math.round(height * k); c.setTransform(k, 0, 0, k, 0, 0); paintStreet(Math.min(devicePixelRatio, 2)); if (!tex) paintBlood(); };
+  const size = () => { if (!fresh) return; const w = el.clientWidth; if (!w) return; fresh = false; if (w === W) return; W = w; small = W < 700; const k = Math.min(devicePixelRatio, small ? 2.5 : 3); cv.width = Math.round(w * k); cv.height = Math.round(height * k); c.setTransform(k, 0, 0, k, 0, 0); paintStreet(Math.min(devicePixelRatio, 2)); if (!tex) paintBlood(); };
 
   /* --- the rat --- */
   const scale = () => small ? 1 : 1.3;

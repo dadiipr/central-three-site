@@ -1,8 +1,8 @@
 // Interactive 3D jersey. Layout of the artwork is in drawSide(); content comes from data.js.
 import * as THREE from './vendor/three.module.min.js';
-import { LID, IRIS, DAVID } from './logos.js';
+import { LID, IRIS, DAVID, NAME } from './logos.js';
 
-const lid = new Path2D(LID), iris = new Path2D(IRIS), david = new Path2D(DAVID);
+const lid = new Path2D(LID), iris = new Path2D(IRIS), david = new Path2D(DAVID), name = NAME.map(([mid, d]) => [mid, new Path2D(d)]);
 const W = 1660, H = 2048, S = W / 1.5;            // pixels per jersey unit
 const px = x => (x + .75) * S, py = y => (.7 - y) * S;
 export const COLORS = {
@@ -47,7 +47,7 @@ function drawSide(cv, side, o) {
     o.front.forEach((p, i) => partner(c, p, (i % 3 - 1) * .285, i < 3 ? -.66 : -.86, .245, .15));
   } else {
     if (o.tag) text(c, o.tag, 0, .37, .1, .66);
-    ['Central', 'Three', 'eSports'].forEach((w, i) => text(c, w, 0, .2 - i * .15, .155, .74, 900));
+    name.forEach(([mid, word], i) => { const z = .126 * S / 1000; c.save(); c.translate(px(0) - mid * z, py(.207 - i * .16) + 500 * z); c.scale(z, z); c.fill(word, 'evenodd'); c.restore(); });      // our own lettering, drawn from the logo's 3
     if (o.team) text(c, o.team, 0, -.29, .058, .6, 600);
     o.back.forEach((p, i) => partner(c, p, (i % 3 - 1) * .235, i < 3 ? -.72 : -.87, .19, .11));
   }
@@ -63,10 +63,10 @@ function drawFlag(cv, k) {                       // black and white flag, no fra
   }
   c.restore();
 }
-function drawNumber(cv, n) {                     // white on black, used as a stencil on the right shoulder
+function drawNumber(cv, n) {                     // white on black, used as a stencil on the left shoulder
   const c = cv.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, 512, 512); if (!n) return; c.fillStyle = '#fff';
   c.font = '900 expanded 400px Archivo, "Arial Black", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-  const m = c.measureText(n), k = Math.min(1, 440 / m.width); c.save(); c.translate(256, 256); c.scale(k, 1); c.fillText(n, 0, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); c.restore();
+  const m = c.measureText(n), k = Math.min(1, 440 / m.width); c.save(); c.translate(256, 256); c.scale(k, 1); c.fillText(n, (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); c.restore();
 }
 
 // Shading worked out again from scratch, much smoother than what is stored with the model.
@@ -155,11 +155,11 @@ export class JerseyMesh {
         // Thin side line. Never drawn narrower than a pixel, and soft at its edges, so it stays solid while the jersey moves.
         float lw=fwidth(vO.z), lh=max(.007,lw*.8); if(!arm) col=mix(col,trim,.85*(vO.y<.15?smoothstep(.25,.30,rad):1.)*(1.-smoothstep(lh-lw*.5,lh+lw*.5,abs(vO.z))));
         // Sleeve prints. Sampled everywhere, then faded in, so no edge shows around them.
-        float up=((hs-.5)*-.555); vec2 fF=vec2(-vO.z/.24,(up+.011)/.1286)+.5, fN=vec2(vO.z/.225,up/.225)+.5;
+        float up=((hs-.5)*-.555); vec2 fF=vec2(-vO.z/.24,(up+.011)/.1286)+.5, fN=vec2(-vO.z/.225,up/.225)+.5;
         vec3 fl=texture2D(tFlag,clamp(fF,0.,1.)).rgb; float nu=texture2D(tNum,clamp(fN,0.,1.)).r;
         vec2 bF=abs(fF-.5), bN=abs(fN-.5); float mF=max(bF.x,bF.y), kF=1.-smoothstep(-1.2,0.,(mF-.5)/max(fwidth(mF),1e-5)), kN=1.-smoothstep(.45,.48,max(bN.x,bN.y));
         if(arm&&gl_FrontFacing&&dot(vec2(abs(vO.x)-.4,vO.y-.385),vec2(.73,.685))>0.){
-          if(vO.x>0.) col=mix(col,fl,kF); else col=mix(col,ink,nu*kN); }
+          if(vO.x<0.) col=mix(col,fl,kF); else col=mix(col,ink,nu*kN); }      // flag on the wearer's right shoulder with its stars toward the front, as the Army wears it; number on the left
         // One faint hairline beside the collar, each cuff and the hem, all alike.
         float hc0=abs(cr0-.041)+(arm?0.:1.), hn0=abs(neck-.045), hh0=abs(hem-.030)+(arm?1.:0.); vec3 ln=vec3(hc0,hn0,hh0), lw3=max(vec3(.0014),vec3(fwidth(cr0),fwidth(neck),fwidth(hem))*.7), on3=1.-smoothstep(lw3*.5,lw3,ln);
         col=mix(col,mix(col*.45,vec3(dot(trim,vec3(.333))),.34),max(on3.x,max(on3.y,on3.z))*.5);
@@ -187,7 +187,7 @@ export function studio(renderer, k = 1) {
 }
 export { THREE };
 
-const VIEWS = { front: [0, 0], back: [0, Math.PI], flag: [.12, -1.05], number: [.12, 1.05] };
+const VIEWS = { front: [0, 0], back: [0, Math.PI], flag: [.34, 1.38], number: [.34, -1.38] };
 const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
 export async function mountJersey(host, opts, onView = () => {}, onLost = () => {}) {
   const fonts = Promise.all([800, 900, 600].map(w => document.fonts.load(`${w} expanded 40px Archivo`))).catch(() => {});
@@ -195,12 +195,13 @@ export async function mountJersey(host, opts, onView = () => {}, onLost = () => 
   // Phones get lighter artwork and a lighter canvas, so they don't run out of graphics memory.
   const phone = matchMedia('(pointer:coarse)').matches || Math.min(screen.width, screen.height) < 820;
   let r; for (const antialias of [true, false]) { try { r = new THREE.WebGLRenderer({ canvas: cv, antialias, alpha: true }); break; } catch (e) { if (!antialias) throw e; } }
-  r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.toneMapping = THREE.NeutralToneMapping;
+  r.setPixelRatio(Math.min(Math.max(devicePixelRatio, 1.5), phone ? 2.5 : 3));      // as sharp as the screen can show, up to 4K; eased down by itself on a device that can't keep up
+  r.toneMapping = THREE.NeutralToneMapping;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, .1, 30); cam.position.z = 5.1;
   scene.environment = studio(r); scene.environmentIntensity = .9;
   const key = new THREE.DirectionalLight('#fff', 2.3); key.position.set(-3.6, 2.6, 2.6); scene.add(key);
   const rim = new THREE.DirectionalLight('#fff', 2.2); rim.position.set(3, 2, -3); scene.add(rim);
-  const j = new JerseyMesh(geo, Math.min(8, r.capabilities.getMaxAnisotropy()), phone ? .85 : Math.min(1.5, r.capabilities.maxTextureSize / H)), pivot = new THREE.Group();
+  const j = new JerseyMesh(geo, Math.min(8, r.capabilities.getMaxAnisotropy()), Math.min(phone ? 1.25 : 2, r.capabilities.maxTextureSize / H)), pivot = new THREE.Group();
   j.mesh.position.y = .2; pivot.add(j.mesh); scene.add(pivot);
   cv.tabIndex = 0; cv.setAttribute('role', 'img');
   cv.setAttribute('aria-label', '3D jersey. Drag, or use the arrow keys, to turn it in any direction.');
