@@ -66,10 +66,11 @@ window.SITE = {
   creators: openCreators(25),
 
   // PARTNERS. Six headline spots on the front of the jersey (larger, for the best-known brands), six on the back (smaller).
+  // "about" is one short line on what the brand does. It shows under the name on the partners page.
   // Only add a company once the deal is signed:  { name: 'Company', url: 'https://...', logo: 'assets/partners/company-white.png', logoDark: 'assets/partners/company-black.png' }
   partnersFront: [null, null, null, null, null, null],
   partnersBack: [
-    { name: 'David David', url: 'https://daviddavid.co', logo: 'assets/david-david-white.svg', mark: 'david' },
+    { name: 'David David', about: 'Father and son clothing brand', url: 'https://daviddavid.co', logo: 'assets/david-david-white.svg', mark: 'david' },
     null, null, null, null, null
   ],
 

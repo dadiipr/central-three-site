@@ -26,3 +26,9 @@
   from = "/partner"
   to = "/partnership"
   status = 301
+
+# The old website builder may have used either name for its leftover file. Both get our cleanup file.
+[[redirects]]
+  from = "/service-worker.js"
+  to = "/sw.js"
+  status = 200

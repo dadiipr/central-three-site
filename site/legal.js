@@ -1,5 +1,5 @@
 // The legal pages. After changing the wording, update DATE and run:  node tools/pages.mjs
-const DATE = 'December 26, 2026', ME = 'contact@c3esports.gg', mail = (s = '') => `<a href="mailto:${ME}${s ? '?subject=' + encodeURIComponent(s) : ''}">${ME}</a>`, a = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+const DATE = 'December 28, 2026', ME = 'contact@c3esports.gg', mail = (s = '') => `<a href="mailto:${ME}${s ? '?subject=' + encodeURIComponent(s) : ''}">${ME}</a>`, a = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 const list = (...x) => `<ul>${x.map(i => `<li>${i}</li>`).join('')}</ul>`;
 const PAGES = {
   terms: { name: 'Terms and conditions', about: 'The rules for using the Central Three eSports website, including content, tryouts, contests, purchases and liability.', html: `
@@ -77,7 +77,7 @@ const PAGES = {
 <h2>Speak up</h2><p>Use our <a href="/report-abuse">report abuse page</a>. We don’t allow anyone to punish you for an honest report.</p>` },
   parents: { name: 'Parent and guardian guide', about: 'What parents and guardians should know before a player joins Central Three eSports: ages, permission, agreements and safety.', html: `
 <p>Some of our games let players compete before they turn 18. This guide explains what we ask of them, and how a parent or guardian stays involved.</p>
-<h2>Minimum age</h2><p>Players must be at least 13 to contact us, apply or play. Coaches and content creators must be 18 or older. Each game, league and event also sets its own minimum age, and it can be higher. The highest one applies. See the <a href="/join">age for each game</a>. Being on our team doesn’t mean a player can enter every event.</p>
+<h2>Minimum age</h2><p>You must be at least 13 to contact us. To apply or play, a player must be at least 16, and some of our teams ask for 17 or 18. Coaches and content creators must be 18 or older. Leagues and events can set a higher age. The highest one applies. See the <a href="/join">age for each game</a>. Being on our team doesn’t mean a player can enter every event.</p>
 <h2>Parent or guardian</h2>${list('Please copy a parent or guardian on the player’s first email to us.', 'A parent or guardian must give written permission before a player tries out, plays, streams or appears for us.', 'A parent or guardian must sign any agreement with the player. Some agreements may also need a court’s approval under Florida law.', 'A parent or guardian can ask us questions or withdraw permission at any time. A signed agreement may say how that works.')}
 <h2>Prizes and pay</h2><p>Prize money, pay and other benefits are set out in the written agreement and the event’s rules. Taxes and limits on working hours can apply to anyone under 18.</p>
 <h2>Social media and streaming</h2><p>Each platform has its own age rules. In Florida, the law limits some social media accounts for anyone under 14, and requires a parent’s or guardian’s permission at 14 and 15.</p>
@@ -103,9 +103,10 @@ const PAGES = {
 <h2>If your content was removed by mistake</h2><p>Write to ${mail('Copyright counter-notice')} with what was removed and where it was, a statement under penalty of perjury that you believe in good faith it was removed by mistake, your name, address and phone number, a statement that you accept the federal court for your area and will accept legal papers from the person who complained, and your signature.</p>
 <h2>Please be truthful</h2><p>Knowingly making a false claim can make you responsible for damages under U.S. law. If you aren’t sure, talk to a lawyer first.</p>
 <h2>Streams and videos</h2><p>Our streams and videos are hosted by Twitch and YouTube. To have one taken down there, use that site’s own copyright form.</p>` },
-  accessibility: { name: 'Accessibility', about: 'How Central Three eSports works to make its website usable for everyone, known limits and how to ask for help.', html: `
+  accessibility: { name: 'Accessibility (ADA and Section 508)', about: 'How Central Three eSports works to make its website usable for everyone, the ADA and Section 508, known limits and how to ask for help.', html: `
 <p>We want everyone to be able to use this site, including people who use a keyboard, a screen reader or larger text.</p>
 <h2>What we do</h2><p>We work toward the Web Content Accessibility Guidelines (WCAG) 2.2, level AA. The site has:</p>${list('Pages and menus you can use with a keyboard.', 'Descriptions for pictures that carry meaning.', 'Strong contrast in light and dark mode.', 'Less movement if your device is set to reduce motion.', 'Text that you can enlarge.')}
+<h2>ADA and Section 508</h2><p>The Americans with Disabilities Act (ADA) protects people with disabilities, including customers of businesses open to the public. Section 508 of the Rehabilitation Act covers the technology of U.S. federal agencies. We aren’t a federal agency, but we use the same kind of standard as our goal: Section 508 is built on WCAG 2.0, level AA, and WCAG 2.2 adds to it. No government agency has certified or approved this site.</p>
 <h2>Known limits</h2>${list('The 3D jersey is mostly visual. Its options work with a keyboard, but a screen reader can’t describe every detail.', 'The Twitch player and videos come from other companies. Live streams may not have captions.', 'We test the site ourselves. It hasn’t had an outside accessibility review.')}
 <h2>Need help?</h2><p>If something doesn’t work for you, or you need information in another form, write to ${mail('Accessibility')}. Tell us the page and what went wrong.</p>` }
 };

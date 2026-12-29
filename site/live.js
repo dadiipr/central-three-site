@@ -22,8 +22,9 @@ let undo = null;
 export function watchLive(box, team, sample) {
   undo?.(); turn++; let on = ''; if (!box) return;
   const link = (text, ghost) => { const a = make('a', 'btn small' + (ghost ? ' ghost' : ''), text); a.href = 'https://www.twitch.tv/' + SITE_TWITCH; a.target = '_blank'; a.rel = 'noopener'; return a; };
-  const off = other => { const k = 'off' + (other || ''); if (on === k) return; on = k; box.className = 'live rest';
-    box.replaceChildren(make('p', '', other ? `We’re live now, playing ${other}.` : `We’re not live with ${team.name} right now. When we are, the stream plays here.`), link(other ? 'Watch on Twitch' : 'Follow us on Twitch', !other)); };
+  const off = other => { const k = 'off' + (other || ''); if (on === k) return; on = k; box.className = 'live rest'; const row = [make('p', '', other ? `We’re live now, playing ${other}.` : `We’re not live with ${team.name} right now. When we are, the stream plays here.`), link(other ? 'Watch on Twitch' : 'Follow us on Twitch', !other)];
+    if (other) return box.replaceChildren(...row);
+    const a = link(''), i = make('img'); a.className = 'live-screen offline'; i.src = 'assets/twitch-offline.webp'; i.width = 3840; i.height = 2160; i.loading = 'lazy'; i.alt = 'Central Three eSports is offline. Open our Twitch channel'; a.append(i); box.replaceChildren(a, ...row); };
   const show = s => {
     if (on === 'live') { box.querySelector('.live-title').textContent = s.title || ''; return; } on = 'live'; box.className = 'live';
     const top = make('div', 'live-top'), screen = make('div', 'live-screen'); top.append(make('b', 'live-tag', 'Live'), make('span', 'live-title', s.title)); box.replaceChildren(top, screen, link('Watch on Twitch'));

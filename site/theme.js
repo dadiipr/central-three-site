@@ -6,3 +6,5 @@ if (/(^|\.)c3esports\.gg$|\.netlify\.app$|^127\./.test(location.hostname) && /.\
   window.THEME = { get light() { return root.classList.contains('light'); }, show(m) { root.classList.toggle('light', m === 'light'); dispatchEvent(new CustomEvent('themechange', { detail: m })); }, set(m) { try { localStorage.setItem('c3-theme', m); } catch { /* fine */ } this.show(m); } };
   root.classList.toggle('light', mode === 'light');
 })();
+// Clears a leftover from the old website builder, which could show the old site from a saved copy. See sw.js.
+try { navigator.serviceWorker?.getRegistrations().then(l => l.forEach(r => r.unregister())).catch(() => {}); } catch { /* not available here */ }

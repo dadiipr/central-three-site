@@ -1,11 +1,11 @@
 /* Minimum ages, each with the page from the company that makes the game. No third-party links: if the maker doesn't publish an age, we use 18. Check them again before signing anyone, then update CHECKED. */
-export const CHECKED = 'December 26, 2026';
+export const CHECKED = 'December 28, 2026';
 export const AGES = {
   'brawl-stars': { min: 16, from: ['Supercell: Brawl Stars Challengers', 'https://supercell.com/brawlstars/en/blog/esports/introducing-brawl-stars-challengers/'] },
   'counter-strike-2': { min: 18, note: 'Our rule. We found no tournament age from Valve, the company that makes the game.' },
   deadlock: { min: 18, note: 'Our rule. We found no tournament age from Valve, the company that makes the game.' },
   'league-of-legends': { min: 16, from: ['Riot Games: NACL 2026', 'https://www.lolesports.com/en-US/news/2026-nacl-spring-split-primer'] },
-  'marvel-rivals': { min: 13, note: 'Our minimum. The Championship sets no age limit for our region. Bigger events, such as Ignite, can ask for more.', from: ['NetEase: Marvel Rivals Championship rules', 'https://www.marvelrivals.com/Marvel_Rivals_Championship_S7_Tournament_Rules_V1.7_EN.pdf'] },
+  'marvel-rivals': { min: 16, from: ['NetEase: Marvel Rivals Ignite 2026 rules, section III', 'https://www.marvelrivals.com/Marvel_Rivals_Ignite_2026_Rules_Preseason_%26_Stage1_2026.3.13_V1.0.pdf'] },
   overwatch: { min: 17, from: ['Blizzard: Overwatch esports FAQ', 'https://esports.overwatch.com/en-us/faq'] },
   'rainbow-6-siege': { min: 18, from: ['Ubisoft: Rainbow Six Siege Global Rulebook 2026, section 3.3.2', 'https://staticctf.ubisoft.com/p0f8o8d25gmk/4vLmovz8mJb3XUEdtHZBJA/1227a0d321ed95d3564499afb713c9d5/Global_Rulebook_BLASTR6_Season_2026_Kickoff_Update_v2.pdf'] },
   valorant: { min: 16, note: 'For Challengers teams. Some events can ask for more.', from: ['Riot Games: VCT 2026', 'https://valorantesports.com/news/vct-2026-season-start-eyntk'] },

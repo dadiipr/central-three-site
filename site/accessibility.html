@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Accessibility | Central Three eSports</title>
-<meta name="description" content="How Central Three eSports works to make its website usable for everyone, known limits and how to ask for help.">
+<title>Accessibility (ADA and Section 508) | Central Three eSports</title>
+<meta name="description" content="How Central Three eSports works to make its website usable for everyone, the ADA and Section 508, known limits and how to ask for help.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://c3esports.gg/accessibility">
@@ -11,9 +11,9 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/icons/icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/assets/icons/icon-180.png">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Central Three eSports"><meta property="og:title" content="Accessibility | Central Three eSports"><meta property="og:description" content="How Central Three eSports works to make its website usable for everyone, known limits and how to ask for help."><meta property="og:url" content="https://c3esports.gg/accessibility"><meta property="og:image" content="https://c3esports.gg/assets/icons/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Central Three eSports"><meta property="og:title" content="Accessibility (ADA and Section 508) | Central Three eSports"><meta property="og:description" content="How Central Three eSports works to make its website usable for everyone, the ADA and Section 508, known limits and how to ask for help."><meta property="og:url" content="https://c3esports.gg/accessibility"><meta property="og:image" content="https://c3esports.gg/assets/icons/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@c3esportsgg">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://c3esports.gg/accessibility","url":"https://c3esports.gg/accessibility","name":"Accessibility | Central Three eSports","description":"How Central Three eSports works to make its website usable for everyone, known limits and how to ask for help.","isPartOf":{"@id":"https://c3esports.gg/#site"},"about":{"@id":"https://c3esports.gg/#org"}},{"@type":"WebSite","@id":"https://c3esports.gg/#site","name":"Central Three eSports","url":"https://c3esports.gg/"},{"@type":"Organization","@id":"https://c3esports.gg/#org","name":"Central Three eSports","url":"https://c3esports.gg/","logo":"https://c3esports.gg/assets/icons/logo-512.png"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://c3esports.gg/accessibility","url":"https://c3esports.gg/accessibility","name":"Accessibility (ADA and Section 508) | Central Three eSports","description":"How Central Three eSports works to make its website usable for everyone, the ADA and Section 508, known limits and how to ask for help.","isPartOf":{"@id":"https://c3esports.gg/#site"},"about":{"@id":"https://c3esports.gg/#org"}},{"@type":"WebSite","@id":"https://c3esports.gg/#site","name":"Central Three eSports","url":"https://c3esports.gg/"},{"@type":"Organization","@id":"https://c3esports.gg/#org","name":"Central Three eSports","url":"https://c3esports.gg/","logo":"https://c3esports.gg/assets/icons/logo-512.png"}]}</script>
 <script src="/theme.js"></script>
 <link rel="stylesheet" href="/styles.css">
 </head>
@@ -30,7 +30,7 @@
     <a href="/partnership">Partners</a>
     <details><summary>Organization</summary><div class="drop"><a href="/about">About</a><a href="/contact">Contact</a></div></details>
     <a class="btn small" data-discord target="_blank" rel="noopener">Join Discord</a>
-    <div class="theme" role="group" aria-label="Color mode"><button type="button" data-mode="dark" aria-pressed="true">Dark mode<small>Default</small></button><button type="button" data-mode="light" aria-pressed="false">Light mode</button></div>
+    <div class="theme" role="group" aria-label="Color mode"><button type="button" data-mode="dark" aria-pressed="true"><span>Dark<i> mode</i></span><small>Default</small></button><button type="button" data-mode="light" aria-pressed="false"><span>Light<i> mode</i></span></button></div>
   </nav>
 </header>
 
@@ -76,6 +76,7 @@
       <div><h3>Our creators</h3><ul><li>Sponsored videos and streams</li><li>Social media posts</li><li>Your product on camera</li></ul></div>
       <div><h3>Our community</h3><ul><li>Giveaways and discount codes</li><li>Discord events</li><li>Meet and greets and appearances</li></ul></div>
       <div><h3>Extras</h3><ul><li>Official partner title</li><li>Naming rights to a series or event</li><li>Co-branded gear</li><li>Only partner in your industry</li><li>Performance reports</li></ul></div></div><p class="muted">Choose what fits. We put the details in a written agreement.</p></div></section>
+  <section class="wrap" id="s-current"><h2>Current partners</h2><p class="lead">These companies are partnered with Central Three today.</p><ul class="plain current" id="current"></ul><p class="muted">See our <a href="/disclosures">disclosures</a> for how we’re connected to our partners.</p></section>
   <section class="wrap tight" id="tryout"><h2>Preview your logo</h2><div class="split try-area"><div>
     <p class="lead">See it on our jersey and website. It never leaves your device, nobody else can see it, and it’s gone when you refresh.</p>
     <ul class="needs"><li><b>Transparent background</b></li><li><b>White or black only</b></li><li><b>PNG, WebP or SVG</b>, up to 8 MB</li></ul>
@@ -97,9 +98,10 @@
   <section class="wrap page-head"><h1>Emails and offers</h1><div class="shop one"><div class="deal" data-signup></div></div></section>
 </div>
 
-<div class="view" id="v-legal"><section class="wrap page-head legal"><h1>Accessibility</h1><p class="lead">Last updated December 26, 2026</p>
+<div class="view" id="v-legal"><section class="wrap page-head legal"><h1>Accessibility (ADA and Section 508)</h1><p class="lead">Last updated December 28, 2026</p>
 <p>We want everyone to be able to use this site, including people who use a keyboard, a screen reader or larger text.</p>
 <h2>What we do</h2><p>We work toward the Web Content Accessibility Guidelines (WCAG) 2.2, level AA. The site has:</p><ul><li>Pages and menus you can use with a keyboard.</li><li>Descriptions for pictures that carry meaning.</li><li>Strong contrast in light and dark mode.</li><li>Less movement if your device is set to reduce motion.</li><li>Text that you can enlarge.</li></ul>
+<h2>ADA and Section 508</h2><p>The Americans with Disabilities Act (ADA) protects people with disabilities, including customers of businesses open to the public. Section 508 of the Rehabilitation Act covers the technology of U.S. federal agencies. We aren’t a federal agency, but we use the same kind of standard as our goal: Section 508 is built on WCAG 2.0, level AA, and WCAG 2.2 adds to it. No government agency has certified or approved this site.</p>
 <h2>Known limits</h2><ul><li>The 3D jersey is mostly visual. Its options work with a keyboard, but a screen reader can’t describe every detail.</li><li>The Twitch player and videos come from other companies. Live streams may not have captions.</li><li>We test the site ourselves. It hasn’t had an outside accessibility review.</li></ul>
 <h2>Need help?</h2><p>If something doesn’t work for you, or you need information in another form, write to <a href="mailto:contact@c3esports.gg?subject=Accessibility">contact@c3esports.gg</a>. Tell us the page and what went wrong.</p></section></div>
 
@@ -151,7 +153,7 @@
 <footer>
   <img src="/assets/central-three-logo-white.svg" alt="" width="110" height="57">
   <ul class="plain row" id="foot-links"></ul>
-  <nav aria-label="Policies"><ul class="plain row small-links" id="legal-links"><li><a href="/accessibility">Accessibility</a></li><li><a href="/conduct">Code of conduct</a></li><li><a href="/cookies">Cookie policy</a></li><li><a href="/copyright">Copyright</a></li><li><a href="/disclosures">Disclosures</a></li><li><a href="/opt-out">Opt-out policy</a></li><li><a href="/parents">Parent and guardian guide</a></li><li><a href="/privacy">Privacy policy</a></li><li><a href="/report-abuse">Report abuse</a></li><li><a href="/terms">Terms and conditions</a></li></ul></nav>
+  <nav aria-label="Policies"><ul class="plain row small-links" id="legal-links"><li><a href="/accessibility">Accessibility (ADA and Section 508)</a></li><li><a href="/conduct">Code of conduct</a></li><li><a href="/cookies">Cookie policy</a></li><li><a href="/copyright">Copyright</a></li><li><a href="/disclosures">Disclosures</a></li><li><a href="/opt-out">Opt-out policy</a></li><li><a href="/parents">Parent and guardian guide</a></li><li><a href="/privacy">Privacy policy</a></li><li><a href="/report-abuse">Report abuse</a></li><li><a href="/terms">Terms and conditions</a></li></ul></nav>
   <p><button class="textbtn" type="button" id="cookie-open">Cookie settings</button></p>
   <p class="muted">© 2026 Central Three eSports<br>Operated by The David Foundation LLC<br>Based in the U.S.A. // EST. 2026</p>
 </footer>
